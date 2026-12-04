@@ -1,0 +1,105 @@
+{
+ "version": "v1.3",
+ "weights": {
+  "K1": 0.25,
+  "K2": 0.35,
+  "K3": 0.15,
+  "K4": 0.15,
+  "K5": 0.1
+ },
+ "k1": {
+  "base": {
+   "rct_blind": 0.9,
+   "rct_open": 0.8,
+   "single_arm": 0.4
+  },
+  "large_n": 100,
+  "large_n_bonus": 0.1,
+  "small_rct": {
+   "enabled": true,
+   "max_n": 200,
+   "value": 0.6
+  }
+ },
+ "k2": {
+  "form2b_max_control_pfs": 6,
+  "form2b_long_control": true,
+  "form2a": true,
+  "hr_basis": "ci_lower",
+  "single_arm_factor": 0.75,
+  "ci_downgrade": {
+   "enabled": true,
+   "hr_ci_upper_gt": 0.8
+  },
+  "add_on_single_arm_max_grade": 1,
+  "formP": {
+   "enabled": true,
+   "note": "Вне онкологии нет общей шкалы величины эффекта (ESMO-MCBS — только для опухолей). Оценивается, достигнута ли первичная точка РКИ против контроля (p < 0,05 или 95% ДИ не включает нулевой эффект) и с чем сравнивали. Степени — допущение проекта, не шкала ESMO.",
+   "grades": {
+    "superiority_active": 3,
+    "superiority_placebo": 2,
+    "non_inferiority": 1,
+    "not_met": 0
+   }
+  }
+ },
+ "k3": {
+  "thresholds": [
+   [
+    15,
+    1.0
+   ],
+   [
+    30,
+    0.7
+   ],
+   [
+    50,
+    0.4
+   ]
+  ],
+  "above_last": 0.1,
+  "fatal_penalty": 0.2,
+  "missing": 0.5,
+  "fatal_missing_penalty": 0.1
+ },
+ "k4": {
+  "missing_item": 0.125
+ },
+ "k5": {
+  "start": 1.0,
+  "penalty": 0.5,
+  "signals": [
+   "class_phase3_fail",
+   "dose_not_optimized"
+  ],
+  "zero_on": [
+   "trial_halted"
+  ]
+ },
+ "stop_flags": [
+  "phase3_failed",
+  "program_discontinued",
+  "regulatory_rejection",
+  "clinical_hold"
+ ],
+ "bands": {
+  "strong": 0.7,
+  "moderate": 0.55
+ },
+ "gates": {
+  "strong_min_k3": 0.2
+ },
+ "selection": "most_reliable",
+ "partial_dates": "end_of_period",
+ "warn_unscored_rct": true,
+ "extended_output": true,
+ "sort_by_decision": true,
+ "decisions": {
+  "stop": "наблюдать (стоп-флаг)",
+  "strong": "проходит (сильный сигнал)",
+  "moderate": "проходит (умеренный сигнал)",
+  "weak": "отсеян (слабый сигнал)",
+  "no_score": "отсеян (недостаточно данных для оценки)"
+ }
+}

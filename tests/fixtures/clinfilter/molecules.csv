@@ -1,0 +1,11 @@
+molecule_id,preferred_name,synonyms,development_codes,molecule_type,mechanism_of_action,chembl_id,pubchem_cid,inchikey,smiles
+M01,zongertinib,"[""Hernexeos""]","[""BI 1810631""]",small_molecule,"Ингибитор тирозинкиназы HER2, не действует на EGFR",null,null,null,null
+M02,sunvozertinib,"[""Zegfrovy""]","[""DZD9008""]",small_molecule,Ингибитор EGFR с инсерциями в экзоне 20,null,null,null,null
+M03,taletrectinib,"[""Ibtrozi"", ""taletrectinib adipate""]",[],small_molecule,Ингибитор тирозинкиназы ROS1,null,null,null,null
+M04,telisotuzumab vedotin,"[""Emrelis"", ""Teliso-V"", ""telisotuzumab vedotin-tllv""]","[""ABV-399""]",antibody_drug_conjugate,АКЛ: антитело к c-Met + MMAE,null,null,null,null
+M05,datopotamab deruxtecan,"[""Datroway"", ""Датровэй"", ""Dato-DXd"", ""датопотамаб дерукстекан""]",[],antibody_drug_conjugate,АКЛ: антитело к TROP2 + ингибитор топоизомеразы I,null,null,null,null
+M06,sacituzumab tirumotecan,"[""sac-TMT""]","[""SKB264"", ""MK-2870""]",antibody_drug_conjugate,АКЛ: антитело к TROP2,null,null,null,null
+M07,ivonescimab,"[""依达方""]","[""AK112"", ""SMT112""]",bispecific_antibody,Биспецифическое антитело PD-1 × VEGF-A,null,null,null,null
+M08,zipalertinib,[],"[""CLN-081"", ""TAS6417""]",small_molecule,Необратимый ингибитор EGFR с инсерциями в экзоне 20,null,null,null,null
+M09,izalontamab brengitecan,"[""iza-bren""]","[""BL-B01D1""]",bispecific_antibody_drug_conjugate,Биспецифический АКЛ EGFR × HER3 + ингибитор топоизомеразы I,null,null,null,null
+M10,divarasib,[],"[""GDC-6036"", ""RG6330""]",small_molecule,Ингибитор KRAS G12C,null,null,null,null

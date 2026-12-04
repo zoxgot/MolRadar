@@ -1,0 +1,422 @@
+{
+ "totalCount": 4,
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT07000001",
+     "briefTitle": "Phase 2 Study of ABC-123 in EGFR Exon 20 Insertion NSCLC",
+     "secondaryIdInfos": []
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "whyStopped": null,
+     "startDateStruct": {
+      "date": "2026-11-20"
+     },
+     "studyFirstPostDateStruct": {
+      "date": "2026-11-18"
+     },
+     "lastUpdatePostDateStruct": {
+      "date": "2026-11-21"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "Example Bio"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Non-small Cell Lung Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE2"
+     ],
+     "designInfo": {
+      "allocation": "NA",
+      "maskingInfo": {
+       "masking": "NONE"
+      }
+     },
+     "enrollmentInfo": {
+      "count": 60
+     }
+    },
+    "armsInterventionsModule": {
+     "armGroups": [
+      {
+       "label": "ABC-123",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: ABC-123"
+       ]
+      }
+     ],
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "ABC-123",
+       "otherNames": [
+        "abcotinib"
+       ],
+       "description": "Oral tablet once daily"
+      }
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Objective response rate"
+      }
+     ]
+    },
+    "eligibilityModule": {
+     "eligibilityCriteria": "Inclusion: histologically confirmed NSCLC with EGFR exon 20 insertion mutation; previously treated with platinum chemotherapy."
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "country": "United States"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT07000002",
+     "briefTitle": "Zorbatinib Versus Docetaxel in Previously Treated KRAS G12C NSCLC",
+     "secondaryIdInfos": []
+    },
+    "statusModule": {
+     "overallStatus": "ACTIVE_NOT_RECRUITING",
+     "whyStopped": null,
+     "startDateStruct": {
+      "date": "2024-04-01"
+     },
+     "studyFirstPostDateStruct": {
+      "date": "2024-03-01"
+     },
+     "lastUpdatePostDateStruct": {
+      "date": "2026-11-20"
+     },
+     "resultsFirstPostDateStruct": {
+      "date": "2026-11-19"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "Example Bio"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Non-small Cell Lung Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE3"
+     ],
+     "designInfo": {
+      "allocation": "RANDOMIZED",
+      "maskingInfo": {
+       "masking": "NONE"
+      }
+     },
+     "enrollmentInfo": {
+      "count": 410
+     }
+    },
+    "armsInterventionsModule": {
+     "armGroups": [
+      {
+       "label": "Zorbatinib",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Zorbatinib"
+       ]
+      },
+      {
+       "label": "Docetaxel",
+       "type": "ACTIVE_COMPARATOR",
+       "interventionNames": [
+        "Drug: Docetaxel"
+       ]
+      }
+     ],
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "Zorbatinib",
+       "otherNames": [
+        "ZRB-501"
+       ],
+       "description": "Oral capsules"
+      },
+      {
+       "type": "DRUG",
+       "name": "Docetaxel",
+       "otherNames": [],
+       "description": "IV infusion"
+      }
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Objective response rate"
+      }
+     ]
+    },
+    "eligibilityModule": {
+     "eligibilityCriteria": "KRAS G12C mutation positive by central test"
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "country": "United States"
+      },
+      {
+       "country": "Japan"
+      },
+      {
+       "country": "China"
+      }
+     ]
+    }
+   },
+   "resultsSection": {
+    "outcomeMeasuresModule": {
+     "outcomeMeasures": [
+      {
+       "type": "PRIMARY",
+       "title": "Progression-Free Survival (PFS) by BICR",
+       "paramType": "MEDIAN",
+       "unitOfMeasure": "months",
+       "groups": [
+        {
+         "id": "OG000",
+         "title": "Zorbatinib 160 mg"
+        },
+        {
+         "id": "OG001",
+         "title": "Docetaxel"
+        }
+       ],
+       "classes": [
+        {
+         "categories": [
+          {
+           "measurements": [
+            {
+             "groupId": "OG000",
+             "value": "8.3"
+            },
+            {
+             "groupId": "OG001",
+             "value": "4.1"
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "analyses": [
+        {
+         "groupIds": [
+          "OG000",
+          "OG001"
+         ],
+         "paramType": "Hazard Ratio (HR)",
+         "paramValue": "0.52",
+         "ciPctValue": "95",
+         "ciLowerLimit": "0.41",
+         "ciUpperLimit": "0.66",
+         "statisticalMethod": "Stratified Cox"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT07000003",
+     "briefTitle": "First-in-Human Study of XYZ-9 (xyzumab)",
+     "secondaryIdInfos": []
+    },
+    "statusModule": {
+     "overallStatus": "TERMINATED",
+     "whyStopped": "Unacceptable toxicity (safety)",
+     "startDateStruct": {
+      "date": "2025-07-01"
+     },
+     "studyFirstPostDateStruct": {
+      "date": "2025-06-01"
+     },
+     "lastUpdatePostDateStruct": {
+      "date": "2026-11-17"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "Example Bio"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Solid Tumor"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE1"
+     ],
+     "designInfo": {
+      "allocation": "NA",
+      "maskingInfo": {
+       "masking": "NONE"
+      }
+     },
+     "enrollmentInfo": {
+      "count": 60
+     }
+    },
+    "armsInterventionsModule": {
+     "armGroups": [
+      {
+       "label": "XYZ-9",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Biological: xyzumab"
+       ]
+      }
+     ],
+     "interventions": [
+      {
+       "type": "BIOLOGICAL",
+       "name": "xyzumab",
+       "otherNames": [
+        "XYZ-9"
+       ],
+       "description": "IV infusion every 3 weeks"
+      }
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Objective response rate"
+      }
+     ]
+    },
+    "eligibilityModule": {
+     "eligibilityCriteria": ""
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "country": "United States"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT07000004",
+     "briefTitle": "Pembrolizumab Plus Chemotherapy in Gastric Cancer",
+     "secondaryIdInfos": []
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "whyStopped": null,
+     "startDateStruct": {
+      "date": "2026-11-20"
+     },
+     "studyFirstPostDateStruct": {
+      "date": "2026-11-18"
+     },
+     "lastUpdatePostDateStruct": {
+      "date": "2026-11-21"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "Example Bio"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Gastric Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE2"
+     ],
+     "designInfo": {
+      "allocation": "NA",
+      "maskingInfo": {
+       "masking": "NONE"
+      }
+     },
+     "enrollmentInfo": {
+      "count": 60
+     }
+    },
+    "armsInterventionsModule": {
+     "armGroups": [
+      {
+       "label": "Combo",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Pembrolizumab"
+       ]
+      }
+     ],
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "Pembrolizumab",
+       "otherNames": [
+        "MK-3475",
+        "Keytruda"
+       ],
+       "description": "IV"
+      }
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Objective response rate"
+      }
+     ]
+    },
+    "eligibilityModule": {
+     "eligibilityCriteria": ""
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "country": "United States"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

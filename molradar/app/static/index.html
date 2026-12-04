@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Радар молекул · Изварино Фарма</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/static/favicon-64.png">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="theme-color" content="#005cb9">
+<style>
+:root {
+  /* цвета логотипа «Изварино Фарма»: синий #005CB9 и голубой #00A1DF на белом */
+  --brand-blue: #005cb9;
+  --brand-blue-deep: #00468f;
+  --brand-sky: #00a1df;
+  --brand-sky-soft: #e3f4fc;
+  --chrome-text: #ffffff;
+  --chrome-muted: rgba(255,255,255,.62);
+  --sidebar: #f4f8fc;
+  --sidebar-hover: #e9f1fa;
+  --sidebar-selected: #d8e7f7;
+  --surface: #ffffff;
+  --line: #e2e9f1;
+  --grid: #edf2f7;
+  --text: #15213a;
+  --text-2: #5a6679;
+  --text-3: #8d98a8;
+  --accent: #005cb9;
+  --accent-press: #00468f;
+  --series-1: #005cb9;
+  --series-2: #e5732a;
+  --series-3: #00a1df;
+  --series-4: #7a5cc4;
+  --series-5: #1f9d6b;
+  --muted-mark: #c3ccd7;
+  --band: #cde8f6;
+  --good: #1f8a3f;
+  --warn: #a86b00;
+  --font: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font: 14px/1.45 var(--font); color: var(--text); background: var(--surface); }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- окно ---------- */
+.app { display: grid; grid-template-rows: 60px 44px 1fr; height: 100vh; }
+.toolbar {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+  padding: 0 14px; background: #fff; color: var(--text); border-bottom: 1px solid var(--line);
+}
+.toolbar .left { display: flex; gap: 8px; align-items: center; }
+.toolbar .right { display: flex; justify-content: flex-end; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; color: var(--brand-blue); letter-spacing: .2px; }
+.brand img { height: 40px; width: auto; display: block; }
+.brand .sep { width: 1px; height: 28px; background: var(--line); }
+.btn {
+  border: 1px solid #c9d5e2; background: linear-gradient(#ffffff, #eef3f8); border-radius: 5px;
+  padding: 5px 14px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px;
+}
+a.btn { text-decoration: none; color: inherit; }
+.btn:hover { background: linear-gradient(#ffffff, #f4f8fb); }
+.btn:active { background: #dfe8f1; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent-press); color: #fff; }
+.btn.primary:hover { background: #0a6ad0; }
+.btn.primary:active { background: var(--accent-press); }
+.toolbar .btn.primary { font-weight: 600; }
+.btn.big { padding: 9px 20px; font-size: 16px; border-radius: 3px; }
+.btn svg { width: 15px; height: 15px; }
+.search { position: relative; width: 230px; }
+.search input {
+  width: 100%; padding: 5px 10px 5px 28px; border: 1px solid #c9d5e2; border-radius: 4px; background: #f6f9fc; color: var(--text);
+}
+.search input::placeholder { color: var(--text-3); }
+.search svg { position: absolute; left: 8px; top: 8px; width: 14px; height: 14px; color: var(--text-3); }
+
+.tabsbar { display: flex; justify-content: center; align-items: center; gap: 4px; background: var(--brand-blue); }
+.tab { border: 0; background: none; padding: 5px 13px; border-radius: 4px; font-size: 16px; cursor: pointer; color: var(--chrome-text); }
+.tab:hover { background: rgba(255,255,255,.14); }
+.tab[aria-selected="true"] { background: #fff; color: var(--brand-blue); font-weight: 600; }
+.tab[disabled] { color: rgba(255,255,255,.45); cursor: default; background: none; }
+.tab:focus-visible { outline-color: #fff; }
+
+.main { display: grid; grid-template-columns: 272px 1fr; min-height: 0; }
+.sidebar { background: var(--sidebar); border-right: 1px solid var(--line); overflow-y: auto; padding: 10px 0 24px; }
+.side-head { font-size: 13px; font-weight: 600; color: var(--text); padding: 4px 14px 6px; }
+.week { font-size: 12px; font-weight: 600; color: var(--text-2); padding: 12px 14px 4px; }
+.item {
+  display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; width: 100%;
+  padding: 6px 14px 6px 22px; border: 0; background: none; text-align: left; cursor: pointer;
+}
+.item:hover { background: var(--sidebar-hover); }
+.item[aria-current="true"] { background: var(--sidebar-selected); }
+.item svg { width: 24px; height: 22px; margin-top: 1px; }
+.item .t { font-size: 15px; }
+.item .s { font-size: 12px; color: var(--text-2); }
+.side-empty { padding: 8px 22px; color: var(--text-2); font-size: 13px; }
+
+.main > * { min-width: 0; }
+.content { overflow-y: auto; overflow-x: hidden; min-width: 0; }
+.tablewrap { overflow-x: auto; }
+.page { max-width: 1040px; padding: 34px 48px 64px; }
+
+/* ---------- пустой экран, как в iTunes ---------- */
+.empty { display: grid; grid-template-columns: minmax(320px, 560px) 1fr; gap: 40px; align-items: center; min-height: calc(100vh - 100px); padding: 0 0 0 72px; }
+.empty h1 { color: var(--brand-blue); font-size: 44px; line-height: 1.1; margin: 0 0 44px; font-weight: 700; letter-spacing: -.5px; }
+.empty p { font-size: 18px; color: #43506a; margin: 0 0 40px; max-width: 34em; }
+.empty .art { justify-self: end; width: 100%; max-width: 480px; margin-right: 48px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 48px 44px; box-shadow: 0 10px 30px rgba(0,60,120,.08); }
+.empty .art img { width: 100%; height: auto; display: block; }
+
+/* ---------- отчёт ---------- */
+.rep-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 26px; }
+.rep-head h1 { font-size: 36px; line-height: 1.1; margin: 0 0 8px; font-weight: 700; letter-spacing: -.4px; }
+.rep-head p { margin: 0; color: var(--text-2); font-size: 15px; max-width: 46em; }
+.rep-head .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.linkbtn { border: 0; background: none; color: var(--text-2); cursor: pointer; padding: 5px 6px; text-decoration: underline; text-underline-offset: 3px; }
+.linkbtn:hover { color: #b3261e; }
+
+section.block { margin: 0 0 40px; }
+section.block h2 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+section.block .sub { color: var(--text-2); margin: 0 0 16px; font-size: 13.5px; max-width: 62em; }
+.verdict { font-size: 17px; margin: 0 0 30px; max-width: 46em; line-height: 1.5; }
+.verdict b { font-weight: 600; }
+
+svg.chart { display: block; width: 100%; overflow: visible; }
+svg.chart text { font-family: var(--font); fill: var(--text); }
+svg.chart .axis { fill: var(--text-2); font-size: 11.5px; }
+svg.chart .lbl { font-size: 13px; }
+svg.chart .val { font-size: 12.5px; fill: var(--text-2); }
+.funnel { display: grid; gap: 10px; max-width: 900px; }
+.fstep { display: grid; grid-template-columns: minmax(120px, 280px) 48px 1fr; gap: 14px; align-items: center; }
+.fbar { height: 18px; background: var(--grid); border-radius: 3px; overflow: hidden; }
+.fbar span { display: block; height: 100%; border-radius: 3px; }
+.fnum { font-size: 20px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.ftxt { font-size: 13px; line-height: 1.35; }
+@media (max-width: 640px) { .fstep { grid-template-columns: 1fr 40px; } .ftxt { grid-column: 1 / -1; } }
+.btn.danger { border-color: #b3261e; color: #b3261e; background: #fff; }
+.btn.danger:hover { background: #fdf1f0; }
+.scan-live { color: var(--brand-blue); font-weight: 600; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--text); margin: 10px 0 0; }
+.legend span { display: inline-flex; gap: 7px; align-items: center; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.key { font-size: 12.5px; color: var(--text-2); margin-top: 8px; display: flex; gap: 18px; flex-wrap: wrap; }
+.key i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+
+table.grid { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.grid th { text-align: left; font-weight: 600; color: var(--text-2); font-size: 12.5px; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.grid td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid tr:nth-child(even) td { background: #f8fafd; }
+table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.grid tr.clickable { cursor: pointer; }
+table.grid tr.clickable:hover td { background: #eaf3fb; }
+.muted { color: var(--text-2); }
+.period { display: flex; gap: 14px; flex-wrap: wrap; margin: 4px 0 6px; }
+.period input, .sched select, .sched input[type=time] { font: inherit; padding: 4px 6px; border: 1px solid #c9d5e2; border-radius: 4px; background: #fff; }
+.sched { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+.chk { display: inline-flex; gap: 6px; align-items: center; font-weight: 400 !important; margin: 0 !important; }
+.progress { margin-top: 14px; color: var(--brand-blue); min-height: 1.4em; }
+.lead-card { border: 1px solid var(--line); border-left: 4px solid var(--brand-blue); border-radius: 8px; padding: 14px 18px; margin: 0 0 26px; background: #f8fbfe; }
+.lead-card h3 { margin: 0 0 6px; font-size: 18px; color: var(--brand-blue); }
+.lead-card p { margin: 3px 0; }
+tr.gap td { background: #fff4e8 !important; }
+.conf { font-size: 12px; white-space: nowrap; }
+.mini { border: 1px solid #c9d5e2; background: #fff; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 12.5px; }
+.notes { margin: 14px 0 0; padding-left: 18px; line-height: 1.55; }
+.notes li { margin: 4px 0; }
+td.fit { line-height: 1.9; min-width: 150px; }
+td.fit .chip { margin-right: 6px; font-size: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12.5px; }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+.meter { display: inline-grid; grid-template-columns: 56px auto; gap: 8px; align-items: center; }
+.meter .track { height: 6px; border-radius: 3px; background: #dcecf8; position: relative; overflow: hidden; }
+.meter .fill { position: absolute; inset: 0 auto 0 0; background: var(--series-1); border-radius: 3px; }
+
+.pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 22px; }
+.pill { border: 1px solid #c9d6e4; background: #fff; border-radius: 14px; padding: 4px 13px; cursor: pointer; }
+.pill[aria-pressed="true"] { background: var(--brand-blue); color: #fff; border-color: var(--brand-blue); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0 0 32px; }
+.fact .v { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fact .l { font-size: 12.5px; color: var(--text-2); }
+
+.tip {
+  position: fixed; pointer-events: none; z-index: 50; background: #fff; border: 1px solid #d3dde8;
+  border-radius: 6px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  max-width: 280px; display: none;
+}
+.tip b { display: block; margin-bottom: 2px; }
+
+/* ---------- окно анализа ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(10,30,60,.32); display: none; align-items: flex-start; justify-content: center; z-index: 40; padding-top: 60px; }
+.scrim.open { display: flex; }
+.sheet {
+  width: min(560px, calc(100vw - 32px)); background: #f8fbfe; border: 1px solid #ccd8e5; border-top: 0;
+  border-radius: 0 0 10px 10px; box-shadow: 0 18px 40px rgba(0,0,0,.25); padding: 22px 24px 20px;
+  animation: drop .18s ease-out;
+}
+@keyframes drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+.sheet h2 { margin: 0 0 6px; font-size: 19px; }
+.sheet p { margin: 0 0 16px; color: var(--text-2); }
+.drop {
+  border: 1.5px dashed #a9bdd3; border-radius: 8px; background: #fff; padding: 22px; text-align: center; cursor: pointer;
+}
+.drop.over { border-color: var(--accent); background: #e6f3fc; }
+.drop strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.files { list-style: none; margin: 12px 0 0; padding: 0; }
+.files li { display: flex; justify-content: space-between; align-items: center; padding: 5px 2px; border-bottom: 1px solid var(--line); }
+.files button { border: 0; background: none; color: var(--text-2); cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; }
+.optional { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.optional label { display: block; font-weight: 600; margin-bottom: 4px; }
+.optional .muted { font-size: 13px; margin-bottom: 8px; }
+.sheet .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.err { color: #b3261e; margin-top: 12px; }
+.busy { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (max-width: 860px) {
+  .main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .sidebar { max-height: 190px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .page { padding: 22px 16px 48px; }
+  .empty { grid-template-columns: 1fr; padding: 24px 16px; min-height: 0; }
+  .empty .art { display: none; }
+  .cols { grid-template-columns: 1fr; }
+  .facts { grid-template-columns: repeat(2, 1fr); }
+  .toolbar { grid-template-columns: auto 1fr; padding: 0 10px; }
+  .toolbar .brand, #dlBtn { display: none !important; }
+  #scanBtn .lbl, #analyzeBtn .lbl { display: none; }
+  .tabsbar { justify-content: flex-start; overflow-x: auto; padding: 0 8px; }
+  .tab { white-space: nowrap; font-size: 15px; }
+  .search { width: 100%; max-width: 180px; }
+  .tabsbar { justify-content: flex-start; overflow-x: auto; padding: 0 10px; }
+  .tab { font-size: 14px; padding: 4px 8px; flex: none; }
+  .rep-head h1, .empty h1 { font-size: 28px; }
+}
+
+/* Главная аналитическая карточка: сначала решение и три понятных показателя. */
+.summary-controls {display:flex; gap:16px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:4px 0 18px;}
+.summary-controls label {display:flex; gap:10px; align-items:center; font-weight:600; color:var(--text);}
+.summary-controls select {max-width: min(440px, 100%); min-width:190px; padding:8px 12px; border:1px solid #c5d6e5; border-radius:5px; background:white; color:var(--text); font:inherit;}
+.summary-hero {background:#f2f7fc; border:1px solid #cedfec; border-left:5px solid var(--brand-blue); border-radius:6px; padding:22px 24px; margin-bottom:18px;}
+.summary-hero .summary-status {font-size:13px;font-weight:600;color:#174a78;margin-bottom:8px;}
+.summary-hero h2 {font-size:30px;line-height:1.15;margin:0 0 10px;overflow-wrap:anywhere;}
+.summary-hero p {margin:8px 0;line-height:1.5;overflow-wrap:anywhere;}
+.summary-quick {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin-top:18px;}
+.summary-quick .label {color:var(--text-2);font-size:12px;margin-bottom:4px;}
+.summary-quick .value {font-weight:600;white-space:pre-line;overflow-wrap:anywhere;}
+.summary-kpis {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 24px;}
+.summary-kpi {border:1px solid #d5e0ea;border-top:3px solid #176a9d;border-radius:6px;padding:17px 18px;background:#fff;min-width:0;}
+.summary-kpi .klabel {font-size:13px;font-weight:600;color:var(--text-2);min-height:32px;}
+.summary-kpi .kvalue {font-size:clamp(20px,2.4vw,31px);font-weight:650;color:#174a78;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.summary-kpi .kunit {font-size:13px;color:var(--text);font-weight:600;margin-top:4px;}
+.summary-kpi .knote {font-size:12px;color:var(--text-2);margin-top:8px;line-height:1.35;}
+.summary-note {border:1px solid #e6d3a9;background:#fff9ed;border-radius:5px;padding:12px 16px;margin:12px 0 22px;line-height:1.5;}
+.summary-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin:12px 0 24px;}
+.summary-section {border:1px solid #d5e0ea;background:white;border-radius:6px;padding:17px 19px;min-width:0;}
+.summary-section h2 {font-size:17px;margin:0 0 12px;color:#174a78;line-height:1.3;}
+.summary-fields {margin:0;}
+.summary-field {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px;padding:8px 0;border-top:1px solid #e6edf2;align-items:start;}
+.summary-field dt {font-size:13px;color:var(--text-2);line-height:1.4;overflow-wrap:anywhere;}
+.summary-field dd {font-size:13.5px;line-height:1.45;margin:0;white-space:pre-line;overflow-wrap:anywhere;}
+.summary-field .field-note {display:block;font-size:11.5px;color:var(--text-2);margin-top:3px;}
+.summary-recommendation {background:#f2f7fc;border:1px solid #cedfec;border-radius:6px;padding:16px 20px;margin-top:24px;}
+.summary-recommendation h2 {font-size:18px;margin:0 0 10px;color:#174a78;}
+.summary-recommendation p {margin:6px 0;line-height:1.5;overflow-wrap:anywhere;}
+#downloadStatus {min-height:16px;font-size:12px;color:var(--text-2);margin-top:6px;overflow-wrap:anywhere;}
+#downloadStatus.error {color:#b3261e;}
+@media (max-width:1200px) {.summary-grid {grid-template-columns:minmax(0,1fr);}}
+@media (max-width:800px) {.summary-kpis,.summary-quick {grid-template-columns:1fr;} .summary-controls label{flex-wrap:wrap;} .summary-hero h2{font-size:25px;}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="toolbar">
+    <div class="left">
+      <button class="btn primary" id="analyzeBtn" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+        <span class="lbl">Провести анализ</span>
+      </button>
+      <button class="btn" id="scanBtn" type="button" title="Поиск новых молекул в реестрах США, Японии, Китая и проверка по РФ">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.5"/><path d="M8 8l4.2-4.2"/></svg>
+        <span class="lbl">Найти молекулы</span>
+      </button>
+      <a class="btn" id="dlBtn" data-export="radar" download aria-disabled="true" style="pointer-events:none;opacity:.45" title="Скачать отчёт Excel">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13h10"/></svg>
+        Отчёт Excel
+      </a>
+    </div>
+    <div class="brand">
+      <img src="/static/logo-bar.png" alt="Изварино Фарма" width="67" height="40">
+      <span class="sep" aria-hidden="true"></span>
+      Радар молекул
+    </div>
+    <div class="right">
+      <label class="search"><span class="sr">Поиск молекулы</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+        <input id="search" type="search" placeholder="Поиск молекулы" autocomplete="off">
+      </label>
+    </div>
+  </header>
+
+  <nav class="tabsbar" role="tablist" aria-label="Разделы отчёта">
+    <button class="tab" role="tab" data-tab="result" aria-selected="true">Результаты анализа</button>
+    <button class="tab" role="tab" data-tab="overview" aria-selected="false">Отбор и рейтинг</button>
+    <button class="tab scan-only" role="tab" data-tab="release" aria-selected="false">Выпуск</button>
+    <button class="tab scan-only" role="tab" data-tab="dossier" aria-selected="false">Досье</button>
+    <button class="tab" role="tab" data-tab="clinic" aria-selected="false">Клиника</button>
+    <button class="tab" role="tab" data-tab="econ" aria-selected="false">Экономика</button>
+    <button class="tab" role="tab" data-tab="rating" aria-selected="false">Все молекулы</button>
+    <button class="tab" role="tab" data-tab="data" aria-selected="false">Что заполнить</button>
+  </nav>
+
+  <div class="main">
+    <aside class="sidebar" aria-label="Сохранённые отчёты">
+      <div class="side-head">Отчёты</div>
+      <div id="reportList"></div>
+    </aside>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <form class="sheet" id="sheet">
+    <h2 id="sheetTitle">Провести анализ</h2>
+    <p>Добавьте таблицы клинической команды: описание молекул и, если есть, результаты исследований и негативные события для клинического фильтра (Excel или CSV). Можно несколько файлов сразу: данные одной молекулы объединятся.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Выбрать Excel-файлы">
+      <strong>Перетащите файлы сюда</strong>
+      <span class="muted">или нажмите, чтобы выбрать .xlsx или .csv</span>
+    </div>
+    <input type="file" id="fileInput" accept=".xlsx,.xlsm,.csv" multiple hidden>
+    <ul class="files" id="fileList"></ul>
+    <div class="optional">
+      <label for="assumpInput">Файл допущений (необязательно)</label>
+      <div class="muted" id="assumpHint"></div>
+      <input type="file" id="assumpInput" accept=".xlsx">
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <div class="row">
+      <button class="btn" type="button" id="cancelBtn">Отмена</button>
+      <button class="btn primary" type="submit" id="runBtn" disabled>Провести анализ</button>
+    </div>
+  </form>
+</div>
+<div class="scrim" id="scanScrim" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
+  <form class="sheet" id="scanSheet">
+    <h2 id="scanTitle">Найти молекулы</h2>
+    <p>Программа загрузит записи ClinicalTrials.gov и FDA за период, заберёт выгрузки из папки импорта (Япония, Китай, ГРЛС, патенты, закупки), сведёт дубли и соберёт выпуск, приоритет и досье. В расчёт идёт только подтверждённое источниками.</p>
+    <div class="period"><label>С <input type="date" id="scanFrom" required></label><label>по <input type="date" id="scanTo" required></label></div>
+    <div class="optional">
+      <label>Расписание</label>
+      <div class="sched"><label class="chk"><input type="checkbox" id="schOn"> искать автоматически</label>
+        <select id="schDay" aria-label="День недели"><option value="0">по понедельникам</option><option value="1">по вторникам</option><option value="2">по средам</option><option value="3">по четвергам</option><option value="4">по пятницам</option><option value="5">по субботам</option><option value="6">по воскресеньям</option></select>
+        <label>в <input type="time" id="schTime" value="08:00"></label></div>
+      <div class="muted" id="schHint"></div>
+    </div>
+    <div class="optional"><label>Папка ручных выгрузок</label><div class="muted" id="importHint"></div></div>
+    <div class="progress" id="scanProgress" role="status"></div>
+    <div class="err" id="scanErr" role="alert"></div>
+    <div class="row">
+      <button class="btn danger" type="button" id="scanStop" hidden title="Прервать поиск: и в этом окне, и запущенный по расписанию в фоне">Остановить поиск</button>
+      <button class="btn" type="button" id="scanCancel">Закрыть</button>
+      <button class="btn primary" type="submit" id="scanRun">Начать поиск</button>
+    </div>
+  </form>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Ссылки приходят из реестров и загруженных файлов: открываем только http(s), а не javascript: и т. п.
+   Из строки вида ["https://…"] берётся первый адрес. */
+const safeUrl = u => (String(u ?? "").match(/https?:\/\/[^\s"'<>\]\[]+/i) || [""])[0];
+const link = (u, t = "источник") => { const h = safeUrl(u); return h ? `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>` : ""; };
+/* Дата ГГГГ-ММ-ДД по местному времени (toISOString дал бы дату по UTC — в Москве ночью это вчера) */
+const localIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const nf1 = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 1, minimumFractionDigits: 1});
+const nf0 = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 0});
+const nf2 = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
+const mln = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + nf1.format(Math.abs(v)) + " млн";
+const pct = v => v == null ? "—" : nf0.format(v * 100) + "%";
+const SVGNS = "http://www.w3.org/2000/svg";
+
+const GROUP_COLORS = {
+  "Посчитано": "var(--series-1)",
+  "В расчёт, не хватает данных": "var(--series-2)",
+  "Лицензия / партнёрство": "var(--series-3)",
+  "Ранний вход": "var(--series-5)",
+  "Наблюдать": "var(--series-4)",
+  "Исключить": "var(--muted-mark)",
+};
+const GROUP_ORDER = Object.keys(GROUP_COLORS);
+
+const state = { reports: [], current: null, data: null, tab: "result", econKey: null, summaryKey: null, query: "", files: [], assumptionsSaved: false };
+
+/* ---------------- подсказка ---------------- */
+const tip = $("#tip");
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  const y = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+function hover(el, html) {
+  el.addEventListener("mousemove", e => showTip(e, html));
+  el.addEventListener("mouseleave", hideTip);
+}
+
+/* ---------------- svg helpers ---------------- */
+function svg(w, h) {
+  const s = document.createElementNS(SVGNS, "svg");
+  s.setAttribute("viewBox", `0 0 ${w} ${h}`); s.setAttribute("class", "chart");
+  s.setAttribute("role", "img");
+  return s;
+}
+function el(name, attrs, parent, text) {
+  const e = document.createElementNS(SVGNS, name);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo || 1;
+  const step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || mag * 10;
+  const ticks = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(+v.toFixed(10));
+  return ticks;
+}
+// горизонтальная полоса с закруглённым концом данных и прямым у базовой линии
+function hbar(g, x0, x1, y, h, fill) {
+  const left = Math.min(x0, x1), right = Math.max(x0, x1), w = Math.max(right - left, 0.5);
+  const r = Math.min(4, w / 2, h / 2);
+  const toRight = x1 >= x0;
+  const d = toRight
+    ? `M${left},${y} H${right - r} Q${right},${y} ${right},${y + r} V${y + h - r} Q${right},${y + h} ${right - r},${y + h} H${left} Z`
+    : `M${right},${y} H${left + r} Q${left},${y} ${left},${y + r} V${y + h - r} Q${left},${y + h} ${left + r},${y + h} H${right} Z`;
+  return el("path", {d, fill}, g);
+}
+
+/* Точка-и-полоса: ожидаемое значение и разброс P10–P90 */
+function rangeChart(rows, {labelW = 190, valueW = 150} = {}) {
+  const W = 920, rowH = 44, top = 8, axisH = 26, H = top + rows.length * rowH + axisH;
+  const s = svg(W, H);
+  const vals = rows.flatMap(r => [r.p10, r.p90, r.base, 0]).filter(v => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+  const x0 = labelW, x1 = W - valueW;
+  const X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+  const ticks = niceTicks(lo, hi, 6);
+  for (const t of ticks) {
+    el("line", {x1: X(t), x2: X(t), y1: top - 4, y2: H - axisH + 2, stroke: t === 0 ? "#9a9aa0" : "var(--grid)", "stroke-width": 1}, s);
+    el("text", {x: X(t), y: H - 8, "text-anchor": "middle", class: "axis"}, s, nf0.format(t));
+  }
+  el("text", {x: x1, y: H - 8, dx: 8, class: "axis"}, s, "млн руб.");
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2;
+    const g = el("g", {}, s);
+    el("rect", {x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent"}, g);
+    el("text", {x: 0, y: cy + 4, class: "lbl"}, g, r.label);
+    if (r.sub) el("text", {x: 0, y: cy + 18, class: "axis"}, g, r.sub);
+    el("rect", {x: X(r.p10), y: cy - 4, width: Math.max(X(r.p90) - X(r.p10), 1), height: 8, rx: 4, fill: "var(--band)"}, g);
+    if (r.base != null) el("line", {x1: X(r.base), x2: X(r.base), y1: cy - 9, y2: cy + 9, stroke: "var(--text)", "stroke-width": 2, "stroke-linecap": "round"}, g);
+    el("circle", {cx: X(r.mean), cy, r: 6, fill: r.dim ? "var(--muted-mark)" : "var(--series-1)", stroke: "#fff", "stroke-width": 2}, g);
+    el("text", {x: W - valueW + 14, y: cy + 4, class: "lbl", "font-weight": 600}, g, mln(r.mean));
+    el("text", {x: W - 6, y: cy + 4, "text-anchor": "end", class: "val"}, g, pct(r.prob));
+    hover(g, `<b>${esc(r.label)}</b>Ожидаемый rNPV: ${mln(r.mean)}<br>P10…P90: ${mln(r.p10)} … ${mln(r.p90)}<br>Базовый сценарий: ${mln(r.base)}<br>Вероятность rNPV&gt;0: ${pct(r.prob)}${r.extra ? "<br>" + r.extra : ""}`);
+  });
+  s.setAttribute("aria-label", "Ожидаемый rNPV и разброс P10–P90 по молекулам");
+  return s;
+}
+
+/* Одна целая полоса, разбитая на группы отбора */
+function segmentedBar(counts) {
+  const W = 920, H = 26, gap = 2;
+  const s = svg(W, H);
+  const total = GROUP_ORDER.reduce((a, k) => a + (counts[k] || 0), 0) || 1;
+  let x = 0;
+  const parts = GROUP_ORDER.filter(k => counts[k]);
+  parts.forEach((k, i) => {
+    const w = counts[k] / total * W - (i < parts.length - 1 ? gap : 0);
+    const r = el("rect", {x, y: 0, width: Math.max(w, 1), height: H, rx: 4, fill: GROUP_COLORS[k]}, s);
+    hover(r, `<b>${esc(k)}</b>${counts[k]} из ${total}`);
+    x += w + gap;
+  });
+  s.setAttribute("aria-label", "Распределение молекул по решениям отбора");
+  return s;
+}
+
+/* Торнадо: rNPV при низком и высоком значении параметра */
+function tornado(rows, base) {
+  rows = rows.slice(0, 8);
+  const W = 920, labelW = 330, rowH = 34, top = 6, axisH = 26, H = top + rows.length * rowH + axisH;
+  const s = svg(W, H);
+  const vals = rows.flatMap(r => [r.low, r.high]).concat([base]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+  const x0 = labelW, x1 = W - 70;
+  const X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+  for (const t of niceTicks(lo, hi, 6)) {
+    el("line", {x1: X(t), x2: X(t), y1: top - 4, y2: H - axisH + 2, stroke: "var(--grid)"}, s);
+    el("text", {x: X(t), y: H - 8, "text-anchor": "middle", class: "axis"}, s, nf0.format(t));
+  }
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + 8, h = 18;
+    const g = el("g", {}, s);
+    el("rect", {x: 0, y: y - 8, width: W, height: rowH, fill: "transparent"}, g);
+    el("text", {x: 0, y: y + 13, class: "lbl"}, g, r.label.length > 44 ? r.label.slice(0, 43) + "…" : r.label);
+    hbar(g, X(base), X(r.low), y, h, "var(--series-2)");
+    hbar(g, X(base), X(r.high), y, h, "var(--series-1)");
+    hover(g, `<b>${esc(r.label)}</b>При низком значении: ${mln(r.low)}<br>При высоком значении: ${mln(r.high)}<br>Базовый rNPV: ${mln(base)}`);
+  });
+  el("line", {x1: X(base), x2: X(base), y1: top - 4, y2: H - axisH + 2, stroke: "var(--text)", "stroke-width": 1.5}, s);
+  el("text", {x: X(base), y: H - axisH + 16, "text-anchor": "middle", class: "axis", "font-weight": 600, dy: -16}, s, "");
+  s.setAttribute("aria-label", "Чувствительность rNPV к параметрам");
+  return s;
+}
+
+/* Колонки выручки по годам */
+function columns(values, unit) {
+  const W = 440, H = 220, top = 22, bottom = 26, left = 6;
+  const s = svg(W, H);
+  const hi = Math.max(...values, 0) * 1.12 || 1;
+  const n = values.length, band = (W - left) / n, bw = Math.min(24, band * 0.5);
+  const Y = v => top + (1 - v / hi) * (H - top - bottom);
+  el("line", {x1: left, x2: W, y1: Y(0), y2: Y(0), stroke: "#c9c9ce"}, s);
+  values.forEach((v, i) => {
+    const cx = left + band * i + band / 2;
+    const y = Y(v), h = Y(0) - y, r = Math.min(4, h / 2, bw / 2);
+    const x = cx - bw / 2;
+    const p = el("path", {d: `M${x},${Y(0)} V${y + r} Q${x},${y} ${x + r},${y} H${x + bw - r} Q${x + bw},${y} ${x + bw},${y + r} V${Y(0)} Z`, fill: "var(--series-1)"}, s);
+    hover(p, `<b>Год ${i + 1}</b>${nf2.format(v)} ${unit}`);
+    el("text", {x: cx, y: y - 6, "text-anchor": "middle", class: "val"}, s, nf1.format(v));
+    el("text", {x: cx, y: H - 8, "text-anchor": "middle", class: "axis"}, s, `год ${i + 1}`);
+  });
+  s.setAttribute("aria-label", "Выручка по годам после запуска");
+  return s;
+}
+
+/* Клинический балл: полосы 0–1 и пороги методики */
+const SRC_COLOR = {filter: "var(--series-1)", dept: "var(--series-2)", auto: "var(--band)"};
+const SRC_RU = {filter: "Клинический фильтр (данные исследований: ESMO-MCBS в онкологии, первичная точка РКИ вне её)", dept: "Оценка клинотдела", auto: "Автооценка по тексту таблицы"};
+const srcOf = c => c.source.startsWith("клинический фильтр") ? "filter" : c.source.startsWith("клинотдел") ? "dept" : "auto";
+function scoreBars(rows) {
+  const W = 920, labelW = 240, rowH = 30, top = 22, axisH = 22, H = top + rows.length * rowH + axisH;
+  const s = svg(W, H);
+  const x0 = labelW, x1 = W - 60;
+  const X = v => x0 + v * (x1 - x0);
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    el("line", {x1: X(t), x2: X(t), y1: top - 4, y2: H - axisH + 2, stroke: "var(--grid)"}, s);
+    el("text", {x: X(t), y: H - 6, "text-anchor": "middle", class: "axis"}, s, nf2.format(t));
+  }
+  for (const [t, name, anchor, dx] of [[0.55, "умеренный сигнал", "end", -5], [0.70, "сильный сигнал", "start", 5]]) {
+    el("line", {x1: X(t), x2: X(t), y1: top - 8, y2: H - axisH + 2, stroke: "#8e8e93", "stroke-width": 1}, s);
+    el("text", {x: X(t) + dx, y: top - 10, class: "axis", "text-anchor": anchor}, s, `${name} от ${t.toFixed(2).replace(".", ",")}`);
+  }
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + 7, h = 16;
+    const g = el("g", {}, s);
+    el("rect", {x: 0, y: y - 7, width: W, height: rowH, fill: "transparent"}, g);
+    el("text", {x: 0, y: y + 12, class: "lbl"}, g, r.label.length > 30 ? r.label.slice(0, 29) + "…" : r.label);
+    hbar(g, X(0), X(r.value), y, h, SRC_COLOR[r.src]);
+    el("text", {x: X(r.value) + 6, y: y + 12, class: "val"}, g, r.value.toFixed(2).replace(".", ",") + (r.flag ? "  · " + r.flag : ""));
+    hover(g, `<b>${esc(r.label)}</b>Балл ${nf2.format(r.value)} (${esc(r.signal)})<br>${SRC_RU[r.src]}` + (r.decision ? `<br>${esc(r.decision)}` : ""));
+    if (r.onclick) { g.style.cursor = "pointer"; g.addEventListener("click", r.onclick); }
+  });
+  s.setAttribute("aria-label", "Клинический балл по молекулам");
+  return s;
+}
+
+/* ---------------- данные ---------------- */
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Ошибка сервера");
+  return j;
+}
+async function loadList(selectId) {
+  const j = await api("/api/reports");
+  state.reports = j.reports; state.assumptionsSaved = j.assumptions_saved;
+  renderSidebar();
+  const id = selectId || (state.current && state.reports.some(r => r.id === state.current) ? state.current : state.reports[0]?.id);
+  if (id) await openReport(id); else { state.current = null; state.data = null; render(); }
+}
+async function openReport(id) {
+  const switched = state.current !== id;
+  state.current = id;
+  state.data = await api("/api/reports/" + encodeURIComponent(id));
+  if (switched) {
+    state.tab = "result";
+    state.summaryKey = state.data.primary_candidate_key || state.data.molecules[0]?.key || null;
+  }
+  if (!state.data.molecules.some(m => m.key === state.summaryKey)) {
+    state.summaryKey = state.data.primary_candidate_key || state.data.molecules[0]?.key || null;
+  }
+  const computed = state.data.molecules.filter(m => m.econ);
+  if (!computed.some(m => m.key === state.econKey)) state.econKey = computed[0]?.key || null;
+  renderSidebar(); render();
+}
+
+/* ---------------- боковая панель ---------------- */
+const DOC_ICON = (on) => `<svg viewBox="0 0 24 22" aria-hidden="true">
+  <rect x="4" y="2" width="15" height="18" rx="2.5" fill="${on ? "#005cb9" : "#fff"}" stroke="${on ? "#005cb9" : "#9fb3c9"}" stroke-width="1.4"/>
+  <path d="M8 8h7M8 11.5h7M8 15h4.5" stroke="${on ? "#fff" : "#00a1df"}" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+function renderSidebar() {
+  const box = $("#reportList");
+  if (!state.reports.length) { box.innerHTML = `<div class="side-empty">Отчётов пока нет. Нажмите «Найти молекулы» или «Провести анализ».</div>`; return; }
+  let html = "", week = null;
+  for (const r of state.reports) {
+    if (r.week_label !== week) { week = r.week_label; html += `<div class="week">${esc(week)}</div>`; }
+    const sub = r.kind === "scan" ? `поиск ${fmtD(r.period?.[0])}–${fmtD(r.period?.[1])}: ${plural(r.molecules, ["кандидат", "кандидата", "кандидатов"])}` + (r.leader ? `, первый: ${r.leader}` : "")
+      : r.computed ? `посчитано ${r.computed} из ${r.molecules}` + (r.leader ? `, первое место: ${r.leader}` : "") : `${r.molecules} молекул, расчётов нет`;
+    html += `<button class="item" data-id="${esc(r.id)}" ${r.id === state.current ? 'aria-current="true"' : ""}>${DOC_ICON(r.id === state.current)}<span><span class="t">${esc(r.created_human)}</span><br><span class="s">${esc(sub)}</span></span></button>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll(".item").forEach(b => b.addEventListener("click", () => openReport(b.dataset.id)));
+}
+
+/* ---------------- центр ---------------- */
+function render() {
+  const c = $("#content");
+  const has = !!state.data;
+  const isScan = !!state.data?.scan;
+  if (!isScan && (state.tab === "release" || state.tab === "dossier")) state.tab = "result";
+  document.querySelectorAll(".tab").forEach(t => {
+    t.hidden = t.classList.contains("scan-only") && !isScan;
+    t.disabled = !has && t.dataset.tab !== "result"; t.setAttribute("aria-selected", t.dataset.tab === state.tab ? "true" : "false");
+  });
+  const dl = $("#dlBtn");
+  if (has) { dl.href = downloadHref("radar"); dl.style.pointerEvents = ""; dl.style.opacity = ""; dl.removeAttribute("aria-disabled"); }
+  else { dl.removeAttribute("href"); dl.style.pointerEvents = "none"; dl.style.opacity = ".45"; dl.setAttribute("aria-disabled", "true"); }
+  if (!has) { c.innerHTML = emptyHTML(); $("#emptyBtn").addEventListener("click", openSheet); $("#emptyScanBtn").addEventListener("click", () => openScan()); return; }
+  c.innerHTML = ""; c.scrollTop = 0;
+  const page = document.createElement("div"); page.className = "page"; c.appendChild(page);
+  page.appendChild(headerEl());
+  ({result: renderSummary, overview: renderResult, release: renderRelease, dossier: renderDossier, rating: renderRating, econ: renderEcon, clinic: renderClinic, data: renderData})[state.tab](page);
+}
+
+function emptyHTML() {
+  return `<div class="empty"><div>
+    <h1>Результаты анализа</h1>
+    <p>Программа сама находит новые молекулы в реестрах США, Японии и Китая, проверяет их по России, оценивает клинические данные и экономику для «Изварино Фарма» и собирает выпуск с досье. Поиск можно запускать вручную или раз в неделю по расписанию; отчёты сгруппируются по неделям.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary big" id="emptyScanBtn" type="button">Найти молекулы</button>
+    <button class="btn big" id="emptyBtn" type="button">Загрузить таблицы</button></div></div>
+    <div class="art"><img src="/static/logo-hero.png" alt="Логотип «Изварино Фарма»"></div></div>`;
+}
+
+function headerEl() {
+  const d = state.data, m = d.meta || {};
+  const head = document.createElement("div"); head.className = "rep-head";
+  head.innerHTML = `<div><h1>Отчёт от ${esc(m.created_human || d.created)}</h1>
+    <p>${d.scan ? `Поиск ${fullD(d.scan.from)} — ${fullD(d.scan.to)}, ${plural(d.molecules.length, ["кандидат", "кандидата", "кандидатов"])}; входная таблица` : plural(d.molecules.length, ["молекула", "молекулы", "молекул"]) + " из"} ${d.files.length === 1 ? "файла" : d.files.length + " файлов"}: ${esc(d.files.join(", "))}. Допущения: ${esc(m.assumptions || "встроенные")}.</p></div>
+    <div class="actions">
+      <a class="btn" data-export="radar" download href="${esc(downloadHref("radar"))}">Скачать отчёт Excel</a>
+      <a class="btn" data-export="assumptions" download href="${esc(downloadHref("assumptions"))}" title="Заполните оранжевые ячейки и загрузите при следующем анализе">Скачать допущения</a>
+      <a class="btn" data-export="model" download href="${esc(downloadHref("model"))}" title="Excel с формулами: меняйте цену, воронку и аванс — rNPV пересчитается сразу">Модель с формулами</a>
+      <button class="linkbtn" type="button" id="delBtn">Удалить</button>
+      <span id="downloadStatus" role="status" aria-live="polite"></span></div>`;
+  head.querySelector("#delBtn").addEventListener("click", async () => {
+    if (!confirm("Удалить этот отчёт? Файлы отчёта будут стёрты.")) return;
+    await api("/api/reports/" + encodeURIComponent(state.current), {method: "DELETE"});
+    state.current = null; await loadList();
+  });
+  return head;
+}
+
+const matches = m => !state.query || (m.name + " " + m.key).toLowerCase().includes(state.query);
+
+function block(page, title, sub) {
+  const s = document.createElement("section"); s.className = "block";
+  s.innerHTML = `<h2>${esc(title)}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}`;
+  page.appendChild(s); return s;
+}
+
+/* «Результат»: только молекулы, прошедшие оба этапа — сначала клиника, затем экономика */
+function funnelEl(f) {
+  const max = Math.max(1, f[0]?.count || 1);
+  const box = document.createElement("div"); box.className = "funnel";
+  box.innerHTML = f.map((x, i) => `<div class="fstep"><div class="fbar"><span style="width:${Math.max(2, x.count / max * 100).toFixed(1)}%;background:${i === f.length - 1 ? "var(--good)" : "var(--series-1)"};opacity:${1 - i * 0.12}"></span></div>
+    <div class="fnum">${x.count}</div><div class="ftxt"><b>${esc(x.stage)}</b><br><span class="muted">${esc(x.note)}</span></div></div>`).join("");
+  return box;
+}
+// Карточка использует готовые серверные показатели: никаких формул экономики в UI.
+function summaryValue(f) {
+  if (!f || f.value == null || f.value === "") return "Нет данных";
+  const value = typeof f.value === "number" ? new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 3}).format(f.value) : String(f.value);
+  return value + (f.unit ? " " + f.unit : "");
+}
+function renderSummary(page) {
+  const d = state.data, ms = d.molecules || [];
+  const leader = ms.find(x => x.key === d.primary_candidate_key);
+  const finalists = ms.filter(x => x.finalist && x.econ);
+  const m = ms.find(x => x.key === state.summaryKey) || leader || ms[0];
+  if (!m) {
+    page.insertAdjacentHTML("beforeend", '<p class="verdict">В этом отчёте нет кандидатов. Добавьте исходные данные или выполните поиск.</p>');
+    return;
+  }
+  state.summaryKey = m.key;
+  const s = m.summary || {name:m.name, sections:[], kpis:[], recommendation:m.recommendation, selection_reason:m.reason};
+  const isLeader = leader && leader.key === m.key;
+  const scanPriority = leader?.summary?.selection_kind === "scan";
+  const note = scanPriority ? `Приоритет выпуска: ${leader.name}. ${finalists.length?`Отбор прошли ${finalists.length} из ${ms.length}.`:"Подтверждённых экономически выгодных кандидатов пока нет."}` : finalists.length ? `Отбор прошли ${finalists.length} из ${ms.length}. Лучший кандидат: ${leader?.name || "Нет данных"}.` : `Ни один из ${ms.length} кандидатов не прошёл все критерии клинического и экономического отбора. ${leader ? "Показан первый посчитанный кандидат для ознакомления, а не рекомендация к разработке." : "Экономическая оценка не завершена."}`;
+  const header = document.createElement("div"); header.className = "summary-controls";
+  header.innerHTML = `<label for="summaryCandidate">Кандидат <select id="summaryCandidate" aria-label="Выбрать кандидата">${ms.map(x => `<option value="${esc(x.key)}" ${x.key===m.key?"selected":""}>${esc(x.name)}${x.key===leader?.key?(x.finalist?" — лучший":" — первый в рейтинге"):""}</option>`).join("")}</select></label><span class="muted">${esc(note)}</span>`;
+  page.appendChild(header);
+  header.querySelector("select").addEventListener("change", ev => { state.summaryKey = ev.target.value; render(); });
+  // Выгрузка всегда содержит карточку лидера и, при выборе другого, его отдельный лист.
+  const status = isLeader && scanPriority && !m.finalist ? "Приоритетный кандидат выпуска · для изучения, не рекомендация к разработке" : isLeader && m.finalist ? "Лучший кандидат · прошёл оба этапа отбора" : isLeader ? "Первый в рейтинге · не прошёл все критерии" : m.finalist ? "Выбранный кандидат · прошёл отбор" : "Выбранный кандидат · не прошёл все критерии";
+  const identity = s.sections?.find(x=>x.title==="Сведения о препарате")?.fields || [];
+  const quick = ["Компания-разработчик / правообладатель", "Стадия разработки", "Показания к применению", "Форма выпуска"].map(label => {
+    const f = identity.find(x => x.label===label); return `<div><div class="label">${esc(label)}</div><div class="value">${esc(summaryValue(f))}</div></div>`;
+  }).join("");
+  const hero = document.createElement("section"); hero.className = "summary-hero";
+  hero.innerHTML = `<div class="summary-status">${esc(status)}</div><h2>${esc(m.name)}</h2><p><b>${esc(s.recommendation || "Нет данных")}</b></p><div class="summary-quick">${quick}</div>`;
+  page.appendChild(hero);
+  const kpis = document.createElement("div"); kpis.className = "summary-kpis";
+  kpis.innerHTML = (s.kpis || []).map(f=>`<div class="summary-kpi"><div class="klabel">${esc(f.label)}</div><div class="kvalue">${esc(summaryValue({...f,unit:""}))}</div>${f.value==null?"":`<div class="kunit">${esc(f.unit)}</div>`}<div class="knote">${esc(f.note || "")}</div></div>`).join("");
+  page.appendChild(kpis);
+  if (s.legacy || s.placeholder_count || !s.has_economics) {
+    const n = document.createElement("p"); n.className = "summary-note";
+    n.textContent = s.legacy ? "Отчёт сохранён старой версией. Для полной карточки с исправленным расчётом выполните анализ заново." : !s.has_economics ? "Экономика для этого кандидата не рассчитана. Неизвестные показатели обозначены «Нет данных»." : `Расчёт содержит условные исходные параметры (${s.placeholder_count}). Выручка — прогноз, а не гарантированные продажи. Перед решением необходимо уточнить допущения.`;
+    page.appendChild(n);
+  }
+  const grid = document.createElement("div"); grid.className = "summary-grid";
+  // Экономика и воронка — в начале, затем клиника и производство.
+  const order = ["Экономический потенциал", "Воронка пациентов", "Клиническая перспективность", "Особенности производства", "Сведения о препарате", "Источники"];
+  for (const sec of [...(s.sections||[])].sort((a,b)=>order.indexOf(a.title)-order.indexOf(b.title))) {
+    const section = document.createElement("section"); section.className = "summary-section";
+    section.innerHTML = `<h2>${esc(sec.title)}</h2><dl class="summary-fields">${(sec.fields||[]).map(f=>`<div class="summary-field"><dt>${esc(f.label)}</dt><dd>${esc(summaryValue(f))}${f.note?`<span class="field-note">${esc(f.note)}</span>`:""}</dd></div>`).join("")}</dl>`;
+    grid.appendChild(section);
+  }
+  page.appendChild(grid);
+  if (s.projection?.length) {
+    const section = block(page, "Прогноз по годам после запуска", "Базовый сценарий, выбранный путь. Потребность в действующем веществе не включает технологические потери.");
+    const t = document.createElement("table"); t.className = "grid";
+    t.innerHTML = `<thead><tr><th>Год после запуска</th><th class="num">Выручка, млн руб.</th><th class="num">Субстанция, кг</th></tr></thead><tbody>${s.projection.map(y=>`<tr><td>${esc(y.year)}</td><td class="num">${esc(summaryValue({value:y.revenue_mln}))}</td><td class="num">${esc(summaryValue({value:y.api_kg}))}</td></tr>`).join("")}</tbody>`;
+    section.appendChild(wrap(t));
+  }
+  const verdict = document.createElement("section"); verdict.className = "summary-recommendation";
+  verdict.innerHTML = `<h2>Итоговая рекомендация</h2><p><b>${esc(s.recommendation || "Нет данных")}</b></p><p>${esc(s.selection_reason || "Нет данных")}</p><p class="muted">Оценка помогает приоритизировать кандидатов. Перед решением о разработке необходимо подтвердить клинические сведения, допущения, патенты и производственные ограничения.</p><div class="actions"><button class="btn" type="button" id="summaryClinic">Подробнее о клинике</button>${m.econ?'<button class="btn" type="button" id="summaryEcon">Подробнее об экономике</button>':""}<button class="btn" type="button" id="summaryRanking">Все кандидаты</button></div>`;
+  page.appendChild(verdict);
+  verdict.querySelector("#summaryClinic").addEventListener("click",()=>setTab("clinic"));
+  verdict.querySelector("#summaryRanking").addEventListener("click",()=>setTab("rating"));
+  verdict.querySelector("#summaryEcon")?.addEventListener("click",()=>{state.econKey=m.key;setTab("econ");});
+}
+
+// В браузере сохраняем настоящий файл, в pywebview — нативный диалог сохранения.
+function downloadHref(kind) {
+  const root = `/api/reports/${encodeURIComponent(state.current)}/${kind}.xlsx`;
+  return kind === "radar" && state.summaryKey ? root + "?candidate=" + encodeURIComponent(state.summaryKey) : root;
+}
+let downloadBusy = false;
+function downloadMessage(message, error=false) {
+  const el = $("#downloadStatus");
+  if (el) { el.textContent = message; el.classList.toggle("error", error); }
+  else if (error) alert(message);
+}
+document.addEventListener("click", async event => {
+  const a = event.target.closest("a[data-export]");
+  if (!a) return;
+  event.preventDefault();
+  if (!state.data || downloadBusy || a.getAttribute("aria-disabled")==="true") return;
+  downloadBusy = true;
+  a.setAttribute("aria-busy", "true");
+  const kind = a.dataset.export;
+  const rid = state.current;
+  const candidate = kind === "radar" ? state.summaryKey : null;
+  downloadMessage("Подготовка Excel…");
+  try {
+    if (window.pywebview?.api?.save_excel) {
+      const answer = await window.pywebview.api.save_excel(rid, kind, candidate);
+      if (answer.ok) downloadMessage("Сохранено: " + answer.path);
+      else if (answer.cancelled) downloadMessage("Сохранение отменено.");
+      else throw new Error(answer.error || "Не удалось сохранить Excel");
+    } else {
+      const response = await fetch(downloadHref(kind), {cache:"no-store"});
+      if (!response.ok) {
+        let msg = `Ошибка выгрузки (${response.status})`;
+        try { const data = await response.json(); msg = data.error || msg; } catch (_) {}
+        throw new Error(msg);
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href = url;
+      link.download = ({radar: "Радар_", assumptions: "Допущения_", model: "Модель_расчёта_"}[kind] || "Радар_") + rid + ".xlsx";
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 30000);
+      downloadMessage("Excel сформирован. Проверьте папку загрузок браузера.");
+    }
+  } catch (error) { downloadMessage(error.message || String(error), true); }
+  finally { downloadBusy=false; a.removeAttribute("aria-busy"); }
+});
+
+function renderResult(page) {
+  const d = state.data, ms = d.molecules;
+  const fin = ms.filter(m => m.finalist && m.econ).sort((a, b) => b.econ.paths.find(p => p.chosen).mean - a.econ.paths.find(p => p.chosen).mean);
+  const v = document.createElement("p"); v.className = "verdict";
+  if (fin.length) {
+    const p = fin[0].econ.paths.find(x => x.chosen);
+    v.innerHTML = `Прошли клинический этап и оказались выгодными: <b>${fin.length}</b> из ${ms.length}. Первое место — <b>${esc(fin[0].name)}</b>: ожидаемый rNPV ${mln(p.mean)}, вероятность окупиться ${pct(p.prob_positive)}, клинический балл ${fin[0].clinical.total == null ? "—" : nf2.format(fin[0].clinical.total)}, путь «${esc(p.name)}».`;
+  } else {
+    const calc = ms.filter(m => m.econ).length;
+    v.innerHTML = `Выгодных молекул в этом отчёте нет: ${calc ? `экономика посчитана для ${calc}, но ни у одной ожидаемый rNPV не выше нуля с вероятностью окупиться от 60%` : "ни одна молекула не дошла до расчёта экономики"}. Почему — видно в воронке ниже и на вкладках «Клиника», «Экономика» и «Что заполнить».`;
+  }
+  page.appendChild(v);
+  if (d.funnel) {
+    const s0 = block(page, "Воронка отбора", "Сначала клинический этап (стоп-флаги, клинический балл не ниже 0,55), затем экономика (rNPV по Monte Carlo). Во вкладке остаются только прошедшие оба этапа.");
+    s0.appendChild(funnelEl(d.funnel));
+  }
+  const evald = ms.filter(m => m.early_evaluated);
+  if (evald.length) {
+    const early = evald.filter(m => m.decision === "Ранний вход").sort((a, b) => (b.max_upfront ?? -1e9) - (a.max_upfront ?? -1e9) || (b.loa || 0) - (a.loa || 0));
+    const se = block(page, "Ранний вход: I–III фаза", `Молекулы до регистрации, по которым рано считать полную экономику, но уже можно договариваться о правах на РФ/ЕАЭС. Условия: есть сигнал эффективности у людей, приемлемая токсичность, нет стоп-сигналов. Оценено ${evald.length}, рекомендовано <b>${early.length}</b>. На исторической выборке из 48 молекул правило нашло 81% будущих регистраций (подробно — docs/проверка_качества.md).`);
+    if (early.length) {
+      const te = document.createElement("table"); te.className = "grid";
+      te.innerHTML = `<thead><tr><th>Молекула</th><th>Стадия, область</th><th class="num">Вероятность<br>регистрации</th><th class="num">Балл<br>эффекта</th><th class="num">Предельный<br>аванс</th><th>Что делать</th></tr></thead><tbody>` +
+        early.filter(matches).map(m => `<tr><td><b>${esc(m.name)}</b><br><span class="muted">${esc(m.modality)}</span></td><td>${esc(m.stage)}<br><span class="muted">${esc(m.area || "область не распознана")}</span></td><td class="num">${pct(m.loa)}</td><td class="num">${m.clinical.scores["Величина эффекта"] == null ? "—" : nf2.format(m.clinical.scores["Величина эффекта"])}</td><td class="num">${m.max_upfront != null ? mln(m.max_upfront) : `<span class="muted">нет данных по РФ</span>`}</td><td style="min-width:190px">${esc(((s) => s.charAt(0).toUpperCase() + s.slice(1))(m.recommendation.split(". ")[0].replace(/^Ранний вход: /, "")))}<br><span class="muted">Пересмотр: ${esc((m.recommendation.split("Пересмотр: ")[1] || "данные следующей фазы"))}</span></td></tr>`).join("") + `</tbody>`;
+      se.appendChild(wrap(te));
+    } else {
+      const pe = document.createElement("p"); pe.className = "muted";
+      const why = {};
+      evald.forEach(m => { const k = m.reason.replace(/\s*\(.*$/, ""); why[k] = (why[k] || 0) + 1; });
+      pe.textContent = "Ни одна ранняя молекула не прошла: " + Object.entries(why).map(([k, n]) => `${k} — ${n}`).join("; ") + ".";
+      se.appendChild(pe);
+    }
+  }
+  if (!fin.length) return;
+  const s = block(page, "Ожидаемый rNPV выгодных молекул", "Monte Carlo для выбранного пути: точка — среднее, полоса — от P10 до P90. Справа вероятность окупиться.");
+  const shown = fin.filter(matches);
+  if (shown.length) s.appendChild(rangeChart(shown.map(m => { const p = m.econ.paths.find(x => x.chosen);
+    return {label: m.name, sub: `${p.name}, клин. балл ${m.clinical.total == null ? "—" : nf2.format(m.clinical.total)}`, mean: p.mean, p10: p.p10, p90: p.p90, base: p.base, prob: p.prob_positive,
+            extra: m.placeholders.length ? `Заглушек в расчёте: ${m.placeholders.length}` : ""}; })));
+  const hasFit = fin.some(m => m.fit?.length);
+  const s2 = block(page, "Выгодные молекулы", "Отсортированы по ожидаемому rNPV. Нажмите на строку, чтобы открыть экономику молекулы.");
+  const rows = shown.map((m, i) => { const p = m.econ.paths.find(x => x.chosen);
+    return `<tr class="clickable" data-key="${esc(m.key)}"><td class="num">${i + 1}</td>
+      <td><b>${esc(m.name)}</b><br><span class="muted">${esc(m.modality)}, ${esc(m.stage.toLowerCase())}</span></td>
+      <td class="num">${mln(p.mean)}</td>
+      <td><span class="meter"><span class="track"><span class="fill" style="width:${(p.prob_positive * 100).toFixed(0)}%"></span></span><span>${pct(p.prob_positive)}</span></span></td>
+      <td class="num">${m.clinical.total == null ? "—" : nf2.format(m.clinical.total)}<br><span class="muted">${esc(m.clinical.signal)}</span></td>
+      <td>${esc(p.name)}</td>
+      ${hasFit ? `<td class="fit">${fitTags(m)}</td>` : ""}
+      <td>${m.placeholders.length ? `<span class="muted">заглушек: ${m.placeholders.length}</span>` : "реальные данные"}</td></tr>`; }).join("");
+  const t = document.createElement("table"); t.className = "grid";
+  t.innerHTML = `<thead><tr><th class="num">№</th><th>Молекула</th><th class="num">rNPV</th><th>P(rNPV&gt;0)</th><th class="num">Клин. балл</th><th>Путь</th>${hasFit ? "<th>Профиль</th>" : ""}<th>Данные</th></tr></thead><tbody>${rows || `<tr><td colspan="8" class="muted">Ничего не найдено по запросу «${esc(state.query)}».</td></tr>`}</tbody>`;
+  t.querySelectorAll("tr.clickable").forEach(tr => tr.addEventListener("click", () => { state.econKey = tr.dataset.key; setTab("econ"); }));
+  s2.appendChild(wrap(t));
+}
+
+function renderRating(page) {
+  const d = state.data, ms = d.molecules;
+  const computed = ms.filter(m => m.econ);
+  const leader = computed[0];
+  const v = document.createElement("p"); v.className = "verdict";
+  if (leader) {
+    const st = leader.econ.paths.find(p => p.chosen);
+    const missing = ms.filter(m => m.group_code === "missing").map(m => m.name);
+    v.innerHTML = `Лучший результат у <b>${esc(leader.name)}</b>: ожидаемый rNPV ${mln(st.mean)}, вероятность окупиться ${pct(st.prob_positive)}, путь «${esc(st.name)}».`
+      + (missing.length ? ` Ещё ${missing.length === 1 ? "одна молекула ждёт" : missing.length + " ждут"} данных для расчёта: ${esc(missing.join(", "))}.` : "");
+  } else {
+    v.textContent = "Ни одну молекулу пока нельзя посчитать: заполните допущения (вкладка «Что заполнить») и проведите анализ снова.";
+  }
+  page.appendChild(v);
+
+  if (computed.length) {
+    const s = block(page, "Ожидаемый rNPV", "По результатам 5000 симуляций Monte Carlo для выбранного пути. Справа вероятность, что вложения окупятся.");
+    const rows = computed.filter(matches).map(m => {
+      const p = m.econ.paths.find(x => x.chosen);
+      return {label: m.name, sub: `${p.name}, ${m.econ.stage.toLowerCase()}`, mean: p.mean, p10: p.p10, p90: p.p90, base: p.base, prob: p.prob_positive,
+              extra: m.placeholders.length ? `Заглушек в расчёте: ${m.placeholders.length}` : ""};
+    });
+    if (rows.length) s.appendChild(rangeChart(rows));
+    const k = document.createElement("div"); k.className = "key";
+    k.innerHTML = `<span><i class="sw" style="background:var(--series-1);border-radius:50%"></i>ожидаемый rNPV</span><span><i class="sw" style="background:var(--band);height:8px;width:22px"></i>от P10 до P90</span><span><i style="width:2px;height:14px;background:var(--text)"></i>базовый сценарий</span>`;
+    s.appendChild(k);
+  }
+
+  const s2 = block(page, "Как распределились молекулы", "Отбор идёт до экономики: правила применяются по порядку, срабатывает первое.");
+  s2.appendChild(segmentedBar(d.counts));
+  const lg = document.createElement("div"); lg.className = "legend";
+  lg.innerHTML = GROUP_ORDER.filter(k => d.counts[k]).map(k => `<span><i class="sw" style="background:${GROUP_COLORS[k]}"></i>${esc(k)}: ${d.counts[k]}</span>`).join("");
+  s2.appendChild(lg);
+
+  const hasFit = ms.some(m => m.fit?.length);
+  const s3 = block(page, "Все молекулы", "Здесь все молекулы отчёта, включая отсеянные на клиническом этапе и невыгодные. Нажмите на посчитанную молекулу, чтобы открыть её экономику." + (hasFit ? " «Профиль» — что подходит под площадки «Изварино Фарма»: зелёный — да, оранжевый — уточнить, красный — нет." : ""));
+  const rows = ms.filter(matches).map(m => {
+    const p = m.econ?.paths.find(x => x.chosen);
+    return `<tr class="${m.econ ? "clickable" : ""}" data-key="${esc(m.key)}">
+      <td class="num">${m.place}</td>
+      <td><b>${esc(m.name)}</b><br><span class="muted">${esc(m.modality)}, ${esc(m.stage.toLowerCase())}</span></td>
+      <td><span class="chip"><span class="dot" style="background:${GROUP_COLORS[m.group]}"></span>${esc(m.group)}</span></td>
+      <td class="num">${p ? mln(p.mean) : "—"}</td>
+      <td>${p ? `<span class="meter"><span class="track"><span class="fill" style="width:${(p.prob_positive * 100).toFixed(0)}%"></span></span><span>${pct(p.prob_positive)}</span></span>` : "<span class='muted'>—</span>"}</td>
+      <td class="num">${m.clinical.total == null ? "—" : nf2.format(m.clinical.total)}</td>
+      ${hasFit ? `<td class="fit">${fitTags(m)}</td>` : ""}
+      <td>${esc(m.recommendation)}</td></tr>`;
+  }).join("");
+  const t = document.createElement("table"); t.className = "grid";
+  t.innerHTML = `<thead><tr><th class="num">Место</th><th>Молекула</th><th>Группа</th><th class="num">rNPV</th><th>P(rNPV&gt;0)</th><th class="num">Клин. балл</th>${hasFit ? "<th>Профиль</th>" : ""}<th>Рекомендация</th></tr></thead><tbody>${rows || `<tr><td colspan="8" class="muted">Ничего не найдено по запросу «${esc(state.query)}».</td></tr>`}</tbody>`;
+  t.querySelectorAll("tr.clickable").forEach(tr => tr.addEventListener("click", () => { state.econKey = tr.dataset.key; setTab("econ"); }));
+  s3.appendChild(wrap(t));
+}
+
+function renderEcon(page) {
+  const computed = state.data.molecules.filter(m => m.econ);
+  if (!computed.length) {
+    page.insertAdjacentHTML("beforeend", `<p class="verdict">В этом отчёте нет посчитанных молекул. Чего не хватает, видно на вкладке «Что заполнить».</p>`);
+    return;
+  }
+  const pills = document.createElement("div"); pills.className = "pills"; pills.setAttribute("role", "group"); pills.setAttribute("aria-label", "Молекула");
+  pills.innerHTML = computed.map(m => `<button class="pill" type="button" data-key="${esc(m.key)}" aria-pressed="${m.key === state.econKey}">${esc(m.name)}</button>`).join("");
+  pills.querySelectorAll(".pill").forEach(b => b.addEventListener("click", () => { state.econKey = b.dataset.key; render(); }));
+  page.appendChild(pills);
+  const m = computed.find(x => x.key === state.econKey) || computed[0];
+  const e = m.econ, chosen = e.paths.find(p => p.chosen);
+
+  const facts = document.createElement("div"); facts.className = "facts";
+  facts.innerHTML = [
+    [mln(chosen.mean), "ожидаемый rNPV"],
+    [pct(chosen.prob_positive), "вероятность окупиться"],
+    [nf1.format(e.treated_per_year), "пациентов в год (база)"],
+    [chosen.be_price ? nf0.format(chosen.be_price) + " ₽" : "—", "цена безубыточности в месяц"],
+  ].map(([v, l]) => `<div class="fact"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  page.appendChild(facts);
+
+  const s1 = block(page, "Пути вывода на рынок", `Выбран путь «${esc(e.path)}»: у него лучший средний rNPV. Стадия: ${esc(e.stage.toLowerCase())}` +
+    (e.stage_pos_multiplier < 1 ? `, вероятность успеха умножена на ${nf2.format(e.stage_pos_multiplier)}, запуск позже на ${nf1.format(e.stage_extra_years)} г. (историческая частота успеха: ${esc(e.stage_source)}).` : "."));
+  s1.appendChild(rangeChart(e.paths.map(p => ({label: p.name, sub: `вложения ${nf0.format(p.invest)} млн, запуск через ${nf0.format(p.delay)} г.` + (p.generic ? `, цена ${nf2.format(p.price_ratio)} от оригинала` : ""), mean: p.mean, p10: p.p10, p90: p.p90, base: p.base, prob: p.prob_positive, dim: !p.chosen,
+    extra: p.placeholder ? "Затраты и PoS пути — заглушка" : ""}))));
+
+  if (Object.keys(m.closed_paths || {}).length) {
+    s1.insertAdjacentHTML("beforeend", `<ul class="notes">${Object.entries(m.closed_paths).map(([n, w]) => `<li><b>${esc(n)}</b> не считается: ${esc(w)}</li>`).join("")}</ul>`);
+  }
+  if (e.paths.some(p => p.generic)) {
+    s1.insertAdjacentHTML("beforeend", `<p class="sub" style="margin-top:10px">Цена дженерика — доля цены оригинала по данным FDA (2019) о ценах при ${esc(state.data.company?.settings?.generic_producers || "2")} производителях дженерика; в Monte Carlo — межквартильный размах. Число производителей и потолок цены по ПП РФ №805 задаются в файле допущений.</p>`);
+  }
+  if (m.fit?.length) renderFit(page, m);
+
+  const s2 = block(page, "Что сильнее всего двигает результат", "Каждый параметр по очереди ставится на низкое и высокое значение, остальные остаются базовыми.");
+  s2.appendChild(tornado(e.sensitivity, chosen.base));
+  const lg = document.createElement("div"); lg.className = "legend";
+  lg.innerHTML = `<span><i class="sw" style="background:var(--series-2)"></i>параметр на низком значении</span><span><i class="sw" style="background:var(--series-1)"></i>на высоком значении</span><span><i class="sw" style="width:2px;height:14px;background:var(--text);border-radius:0"></i>базовый rNPV ${mln(chosen.base)}</span>`;
+  s2.appendChild(lg);
+
+  const cols = document.createElement("div"); cols.className = "cols"; page.appendChild(cols);
+  const c1 = document.createElement("section"); c1.className = "block";
+  c1.innerHTML = `<h2>Выручка по годам</h2><p class="sub">Базовый сценарий, млн руб., с учётом постепенного выхода на рынок и цены выбранного пути.</p>`;
+  c1.appendChild(columns(e.revenue, "млн руб."));
+  const c2 = document.createElement("section"); c2.className = "block";
+  c2.innerHTML = `<h2>Субстанция по годам</h2><p class="sub">Потребность в действующем веществе, кг.</p>`;
+  if (e.api_kg.some(v => v > 0)) c2.appendChild(columns(e.api_kg, "кг")); else c2.insertAdjacentHTML("beforeend", `<p class="muted">Доза в таблице не указана.</p>`);
+  cols.append(c1, c2);
+
+  const s4 = block(page, "Допущения в расчёте", "Тип показывает, насколько числу можно доверять: «условное» — заглушка, её нужно заменить.");
+  const t = document.createElement("table"); t.className = "grid";
+  t.innerHTML = `<thead><tr><th>Параметр</th><th class="num">Низкий</th><th class="num">Базовый</th><th class="num">Высокий</th><th>Тип</th><th>Откуда</th></tr></thead><tbody>` +
+    e.params.map(p => `<tr><td>${esc(p.label)}</td><td class="num">${nf2.format(p.low)}</td><td class="num">${nf2.format(p.base)}</td><td class="num">${nf2.format(p.high)}</td><td>${p.kind === "условное" ? `<span class="chip"><span class="dot" style="background:var(--warn)"></span>условное</span>` : esc(p.kind)}</td><td class="muted">${esc(p.source)}</td></tr>`).join("") + `</tbody>`;
+  s4.appendChild(wrap(t));
+}
+
+const FIT_COLOR = {"да": "var(--good)", "нет": "#b3261e", "уточнить": "var(--warn)", "закрыт": "#b3261e"};
+function renderFit(page, m) {
+  const co = state.data.company || {};
+  const s = block(page, `Соответствие профилю «${esc(co.name || "Изварино Фарма")}»`, "Что из возможностей компании подходит молекуле. Факты о компании — из открытых источников, ссылки в отчёте Excel (лист «Профиль Изварино»).");
+  const rows = m.fit.map(f => [f.what, f.status, f.why, f.url]);
+  if (m.capacity && m.capacity.share != null) {
+    const sh = m.capacity.share * 100;
+    rows.push(["Мощность", "да", `${nf0.format(m.capacity.packs_per_year)} упаковок в год на устойчивом уровне — ${sh < 0.01 ? "меньше 0,01" : nf2.format(sh)}% от ${nf0.format(m.capacity.capacity)}`, ""]);
+  }
+  const t = document.createElement("table"); t.className = "grid";
+  t.innerHTML = `<thead><tr><th>Критерий</th><th>Оценка</th><th>Пояснение</th></tr></thead><tbody>` +
+    rows.map(([w, st, why, url]) => `<tr><td>${esc(w)}</td><td><span class="chip"><span class="dot" style="background:${FIT_COLOR[st] || "var(--muted-mark)"}"></span>${esc(st)}</span></td><td class="muted">${esc(why)}${url ? " " + link(url) : ""}</td></tr>`).join("") + `</tbody>`;
+  s.appendChild(wrap(t));
+}
+function fitTags(m) {
+  if (!m.fit?.length) return "";
+  const short = {"Лекарственная форма": "форма", "Синтез АФС": "свой АФС", "Уже в портфеле": "в портфеле", "Опыт в классе": "опыт в классе", "Патенты РФ/ЕАПВ": "патенты РФ", "Регистрация дженерика": "регистрация"};
+  return m.fit.filter(f => short[f.what]).map(f => `<span class="chip" title="${esc(f.why)}"><span class="dot" style="background:${FIT_COLOR[f.status]}"></span>${esc(short[f.what])}</span>`).join(" ");
+}
+
+function renderClinic(page) {
+  const d = state.data, cf = d.clinfilter;
+  const all = d.molecules.filter(m => m.clinical.total != null || m.clinical.details);
+  const ms = all.filter(matches).sort((a, b) => (b.clinical.total ?? -1) - (a.clinical.total ?? -1));
+  const filt = all.filter(m => m.clinical.details);
+  const v = document.createElement("p"); v.className = "verdict";
+  if (cf) {
+    const cnt = code => filt.filter(m => m.clinical.details.decision_code === code).length;
+    const pass = cnt("strong") + cnt("moderate");
+    v.innerHTML = `Клинический фильтр ${esc(cf.version)} оценил <b>${filt.length}</b> ${filt.length === 1 ? "молекулу" : "молекул"} по данным исследований на ${esc(cf.date.split("-").reverse().join("."))}: `
+      + `проходят ${pass} (сильный сигнал — ${cnt("strong")}), наблюдать ${cnt("stop")}, отсеяны ${cnt("weak") + cnt("no_score")}.`
+      + (all.length > filt.length ? ` Для остальных ${all.length - filt.length} балл взят из оценки клинотдела или автооценки.` : "")
+      + (cf.problems.length ? ` Найдено замечаний к заполнению данных: ${cf.problems.length} — внизу страницы.` : "");
+  } else {
+    v.innerHTML = `Результатов исследований для клинического фильтра в этом анализе нет, поэтому балл взят из оценки клинотдела или автооценки по тексту. Добавьте при анализе файл с листами «Результаты исследований» и «Негативные события» (пример — в папке examples).`;
+  }
+  page.appendChild(v);
+
+  const ok = ["В расчёт", "Лицензия / партнёрство"];
+  const cand = all.filter(m => ok.includes(m.pre_gate));
+  if (cand.length) {
+    const passed = cand.filter(m => ok.includes(m.decision)), cut = cand.filter(m => !ok.includes(m.decision));
+    const sg = block(page, "Клинический этап отбора", `Из ${cand.length} молекул, прошедших первичный отбор, клинический этап прошли <b>${passed.length}</b> — только они идут в расчёт экономики. Отсеяны: ${cut.length}.`);
+    if (cut.length) {
+      const tg = document.createElement("table"); tg.className = "grid";
+      tg.innerHTML = `<thead><tr><th>Отсеяна</th><th class="num">Клин. балл</th><th>Причина</th></tr></thead><tbody>` +
+        cut.map(m => `<tr><td><b>${esc(m.name)}</b></td><td class="num">${m.clinical.total == null ? "—" : nf2.format(m.clinical.total)}</td><td>${esc(m.reason)}</td></tr>`).join("") + `</tbody>`;
+      sg.appendChild(wrap(tg));
+    }
+  }
+
+  const s = block(page, "Клинический балл", "Пять критериев: дизайн, эффект (в онкологии — ESMO-MCBS, вне онкологии — достигнута ли первичная точка РКИ), безопасность, применимость, негативные сигналы. Нажмите на строку, чтобы открыть подробности.");
+  if (ms.length) s.appendChild(scoreBars(ms.filter(m => m.clinical.total != null).map(m => ({label: m.name, value: m.clinical.total, signal: m.clinical.signal, src: srcOf(m.clinical),
+    decision: m.clinical.details?.decision, flag: {stop: "стоп-флаг", weak: "отсеян"}[m.clinical.details?.decision_code] || "", onclick: m.clinical.details ? () => { state.clinKey = m.key; render(); document.getElementById("clinDetail")?.scrollIntoView({behavior: "smooth"}); } : null}))));
+  const lg = document.createElement("div"); lg.className = "legend";
+  lg.innerHTML = Object.keys(SRC_COLOR).filter(k => all.some(m => srcOf(m.clinical) === k)).map(k => `<span><i class="sw" style="background:${SRC_COLOR[k]}"></i>${esc(SRC_RU[k].toLowerCase())}</span>`).join("");
+  s.appendChild(lg);
+
+  if (filt.length) {
+    const m = filt.find(x => x.key === state.clinKey) || filt[0];
+    state.clinKey = m.key;
+    const c = m.clinical, dd = c.details;
+    const sd = block(page, "Подробно по молекуле", "");
+    sd.id = "clinDetail";
+    const pills = document.createElement("div"); pills.className = "pills"; pills.setAttribute("role", "group"); pills.setAttribute("aria-label", "Молекула");
+    pills.innerHTML = filt.map(x => `<button class="pill" type="button" data-key="${esc(x.key)}" aria-pressed="${x.key === m.key}">${esc(x.name)}</button>`).join("");
+    pills.querySelectorAll(".pill").forEach(b => b.addEventListener("click", () => { state.clinKey = b.dataset.key; render(); document.getElementById("clinDetail")?.scrollIntoView(); }));
+    sd.appendChild(pills);
+    const facts = document.createElement("div"); facts.className = "facts";
+    const DEC_COLOR = {strong: "var(--good)", moderate: "var(--brand-sky)", stop: "var(--warn)", weak: "#b3261e", no_score: "#b3261e"};
+    facts.innerHTML = [
+      [c.total == null ? "—" : nf2.format(c.total), "клинический балл C"],
+      [dd.esmo_form ? `${esc(dd.esmo_form)} / ${dd.esmo_grade}` : "—", dd.esmo_form === "P" ? "первичная точка РКИ / степень (вне онкологии)" : "форма / степень ESMO-MCBS"],
+      [esc(dd.best_trial_id || "—"), `исследование (${esc(DESIGN_RU[dd.design] || "—")})`],
+      [`<span class="chip"><span class="dot" style="background:${DEC_COLOR[dd.decision_code]}"></span>${esc(dd.decision)}</span>`, esc(dd.indication)],
+    ].map(([v, l]) => `<div class="fact"><div class="v" style="font-size:${String(v).length > 30 ? "15px" : ""}">${v}</div><div class="l">${l}</div></div>`).join("");
+    sd.appendChild(facts);
+    const t = document.createElement("table"); t.className = "grid";
+    t.innerHTML = `<thead><tr><th>Критерий</th><th class="num">Вес</th><th class="num">Балл</th><th>Как получено</th></tr></thead><tbody>` +
+      Object.entries(c.scores).map(([k, val], i) => `<tr><td>${esc(k)}</td><td class="num">${nf2.format(Object.values(dd.weights)[i])}</td><td class="num"><b>${val == null ? "—" : nf2.format(val)}</b></td><td class="muted">${esc(c.basis[k] || "")}</td></tr>`).join("") + `</tbody>`;
+    sd.appendChild(wrap(t));
+    const notes = [];
+    if (dd.stop_flags.length) notes.push(`<b>Стоп-флаги:</b> ` + dd.stop_flags.map(f => `${esc(f.label)} (${esc(f.country || "")})${safeUrl(f.source_url) ? " — " + link(f.source_url) : ""}`).join("; "));
+    if (dd.warnings.length) notes.push(`<b>Предупреждения:</b> ${dd.warnings.map(esc).join("; ")}`);
+    if (dd.skipped_trials.length) notes.push(`<b>Не оценены:</b> ` + dd.skipped_trials.map(x => `${esc(x.trial_id)} — ${esc(x.reason.join(", "))}`).join("; "));
+    if (dd.all_trials.length > 1) notes.push(`<b>Все исследования пары:</b> ` + dd.all_trials.map(x => `${esc(x.trial_id)}: ${nf2.format(x.clinical_score)}`).join(", ") + ` (выбрано самое надёжное по дизайну и размеру, а не лучшее по баллу)`);
+    if (dd.data_gaps.length) notes.push(`<b>Не хватает данных:</b> ${dd.data_gaps.map(g => esc(GAP_RU[g] || g)).join(", ")}`);
+    if (c.alternatives.length) notes.push(`<b>Для сверки:</b> ` + c.alternatives.map(a => `${esc(SRC_RU[srcOf(a)].toLowerCase())} — ${a.total == null ? "нет" : nf2.format(a.total)}`).join("; "));
+    if (dd.other_indications.length) notes.push(`<b>Другие показания:</b> ` + dd.other_indications.map(x => `${esc(x.indication)} — ${x.clinical_score == null ? "—" : nf2.format(x.clinical_score)} (${esc(x.decision)})`).join("; "));
+    notes.push(`<span class="muted">Критерии ${esc(dd.criteria_version)}, дата оценки ${esc(dd.assessment_date.split("-").reverse().join("."))}: данные, опубликованные позже, не учтены.</span>`);
+    sd.insertAdjacentHTML("beforeend", `<ul class="notes">${notes.map(n => `<li>${n}</li>`).join("")}</ul>`);
+  }
+
+  const crit = Object.keys(ms[0]?.clinical.scores || {});
+  const s2 = block(page, "Все молекулы по критериям", "Наведите на значение, чтобы увидеть обоснование.");
+  const t = document.createElement("table"); t.className = "grid";
+  t.innerHTML = `<thead><tr><th>Молекула</th>${crit.map(c => `<th class="num">${esc(c)}</th>`).join("")}<th class="num">Итог</th><th>Источник</th></tr></thead><tbody>` +
+    ms.map(m => `<tr><td>${esc(m.name)}</td>${crit.map(c => `<td class="num" data-b="${esc(Object.entries(m.clinical.basis).find(([k]) => k.toLowerCase().startsWith(c.toLowerCase().slice(0, 6)))?.[1] || "")}">${m.clinical.scores[c] == null ? "—" : nf2.format(m.clinical.scores[c])}</td>`).join("")}<td class="num"><b>${m.clinical.total == null ? "—" : nf2.format(m.clinical.total)}</b></td><td><span class="chip"><span class="dot" style="background:${SRC_COLOR[srcOf(m.clinical)]}"></span>${esc({filter: "фильтр", dept: "клинотдел", auto: "автооценка"}[srcOf(m.clinical)])}</span></td></tr>`).join("") + `</tbody>`;
+  t.querySelectorAll("td[data-b]").forEach(td => { if (td.dataset.b) hover(td, esc(td.dataset.b)); });
+  s2.appendChild(wrap(t));
+
+  if (cf && (cf.problems.length || cf.unmatched.length)) {
+    const s3 = block(page, "Проверка клинических данных", "Эти места меняют балл молча. Их исправляет клиническая команда в своих таблицах.");
+    s3.insertAdjacentHTML("beforeend", `<ul class="notes">${[...cf.problems, ...cf.unmatched.map(n => `Молекулы «${n}» нет в таблицах радара: её балл не использован`)].map(p => `<li>${esc(p)}</li>`).join("")}</ul>`);
+  }
+}
+
+const DESIGN_RU = {rct_blind: "РКИ слепое", rct_open: "РКИ открытое", single_arm: "однорукавное"};
+const GAP_RU = {pfs_hr_ci_lower: "нижняя граница ДИ HR по ВБП", pfs_hr_ci_upper: "верхняя граница ДИ HR по ВБП",
+  os_hr_ci_lower: "нижняя граница ДИ HR по ОВ", os_hr_ci_upper: "верхняя граница ДИ HR по ОВ", g3_ae_rate: "доля НЯ ≥3 ст.",
+  fatal_ae: "летальные НЯ", dor_months: "длительность ответа", pfs_months: "медиана ВБП", biomarker_defined: "биомаркер определён",
+  benchmark_beaten: "превзойдён стандарт", central_review: "независимая оценка", multiregional: "многорегиональное"};
+
+function renderData(page) {
+  const ms = state.data.molecules.filter(matches);
+  const need = ms.filter(m => m.missing.length || m.placeholders.length || (m.econ && m.warnings.length) || m.clinical.details?.data_gaps.length);
+  const s = block(page, "Что заполнить, чтобы расчёт стал точнее", "Скачайте файл допущений (кнопка вверху), заполните оранжевые ячейки и загрузите его при следующем анализе. Программа запомнит последний загруженный файл.");
+  if (!need.length) s.insertAdjacentHTML("beforeend", `<p class="muted">Всё заполнено.</p>`);
+  else {
+    const t = document.createElement("table"); t.className = "grid";
+    t.innerHTML = `<thead><tr><th>Молекула</th><th>Что нужно</th><th>Кто даёт</th><th>Почему</th></tr></thead><tbody>` + need.flatMap(m => [
+      ...m.missing.map(x => `<tr><td>${esc(m.name)}</td><td>${esc(x.what)}</td><td>${esc(x.who)}</td><td>без этого rNPV не считается</td></tr>`),
+      ...m.placeholders.map(x => `<tr><td>${esc(m.name)}</td><td>${esc(x.what)}</td><td>${esc(x.who || "—")}</td><td>в расчёте заглушка</td></tr>`),
+      ...(m.econ ? m.warnings.map(w => `<tr><td>${esc(m.name)}</td><td>${esc(w)}</td><td>юристы / регуляторика</td><td>влияет на доступные пути</td></tr>`) : []),
+      ...(m.clinical.details ? m.clinical.details.data_gaps.map(g => `<tr><td>${esc(m.name)}</td><td>${esc(GAP_RU[g] || g)} (${esc(m.clinical.details.best_trial_id)})</td><td>клиническая команда</td><td>уточняет клинический балл</td></tr>`) : []),
+    ]).join("") + `</tbody>`;
+    s.appendChild(wrap(t));
+  }
+  const s2 = block(page, "Что программа прочитала", "Листы входных файлов и что на них распознано.");
+  const t2 = document.createElement("table"); t2.className = "grid";
+  t2.innerHTML = `<thead><tr><th>Файл</th><th>Лист</th><th>Что распознано</th><th class="num">Строк</th></tr></thead><tbody>` +
+    state.data.sheet_log.map(([f, sh, what, n]) => `<tr><td>${esc(f)}</td><td>${esc(sh)}</td><td class="muted">${esc(what)}</td><td class="num">${n}</td></tr>`).join("") + `</tbody>`;
+  s2.appendChild(wrap(t2));
+}
+
+function wrap(t) { const d = document.createElement("div"); d.className = "tablewrap"; d.appendChild(t); return d; }
+
+const plural = (n, f) => { const a = Math.abs(n) % 100, b = a % 10; return `${n} ${a > 10 && a < 20 ? f[2] : b === 1 ? f[0] : b >= 2 && b <= 4 ? f[1] : f[2]}`; };
+const fmtD = d => d ? d.split("-").reverse().slice(0, 2).join(".") : "?";
+const fullD = d => d ? d.slice(0, 10).split("-").reverse().join(".") : "—";
+const CONF_COLOR = {"подтверждено": "var(--good)", "из публикации": "var(--brand-sky)", "не подтверждено": "var(--warn)", "автооценка": "var(--warn)"};
+const confChip = c => c ? `<span class="chip conf"><span class="dot" style="background:${CONF_COLOR[c] || "var(--muted-mark)"}"></span>${esc(c)}</span>` : "";
+
+function renderRelease(page) {
+  const sc = state.data.scan, rel = sc.release;
+  const srcs = Object.values(sc.sources), ok = srcs.filter(s => s.status === "ok" || s.status === "ручная выгрузка").length;
+  const down = srcs.filter(s => s.status === "недоступен");
+  const top = sc.priority.filter(p => rel.top.includes(p.key));
+  const v = document.createElement("p"); v.className = "verdict";
+  v.innerHTML = `Поиск за ${fullD(sc.from)} — ${fullD(sc.to)}: ${plural(sc.events, ["событие", "события", "событий"])}, ${plural(sc.candidates_total, ["кандидат", "кандидата", "кандидатов"])}. ` +
+    (top.length ? `Главные: <b>${top.map(p => esc(p.name)).join(", ")}</b>. ` : "Кандидатов без стоп-сигналов нет. ") +
+    `Источников с данными: ${ok} из ${srcs.length}` + (down.length ? `; недоступны: ${down.map(s => esc(s.title)).join(", ")}.` : ".");
+  page.appendChild(v);
+
+  const s1 = block(page, "Главные кандидаты", "Порядок без придуманных весов: стоп-сигналы, затем историческая вероятность регистрации со стадии в терапевтической области молекулы (BIO 2021 по 14 областям; в онкологии — с поправкой на биомаркер, Wong 2019), затем соответствие профилю компании, клинический балл и свежесть события.");
+  const t1 = document.createElement("table"); t1.className = "grid";
+  t1.innerHTML = `<thead><tr><th class="num">Место</th><th>Молекула</th><th>Стадия, область</th><th class="num">Вероятность регистрации</th><th>Профиль</th><th class="num">Клин. балл</th><th>Рекомендация</th></tr></thead><tbody>` +
+    sc.priority.slice(0, 15).filter(matches2).map(p => `<tr class="${p.negative.length ? "" : "clickable"}" data-key="${esc(p.key)}"><td class="num">${p.rank}</td><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.why_selected)}</span></td><td>${esc(p.stage)}<br><span class="muted">${esc(p.area || "область не распознана")}</span></td><td class="num">${p.loa == null ? "—" : pct(p.loa)}</td><td class="fit">${p.fit.map(f => `<span class="chip" title="${esc(f.why)}"><span class="dot" style="background:${FIT_COLOR[f.status]}"></span>${esc(f.what.replace("Лекарственная форма", "форма").replace("Синтез АФС", "свой АФС").toLowerCase())}</span>`).join(" ")}</td><td class="num">${p.clinical == null ? "—" : nf2.format(p.clinical)}</td><td>${p.negative.length ? `<span class="chip"><span class="dot" style="background:#b3261e"></span>${esc(p.negative[0])}</span>` : esc(p.recommendation)}</td></tr>`).join("") + `</tbody>`;
+  t1.querySelectorAll("tr.clickable").forEach(tr => tr.addEventListener("click", () => {
+    if (sc.dossiers.some(d => d.key === tr.dataset.key)) { state.dossierKey = tr.dataset.key; setTab("dossier"); } }));
+  s1.appendChild(wrap(t1));
+  if (sc.candidates_shown < sc.candidates_total) s1.insertAdjacentHTML("beforeend", `<p class="sub">В радар переданы ${sc.candidates_shown} из ${sc.candidates_total} кандидатов (сначала регистрационные события и поздние фазы); полный список — в срезе ${esc(sc.snapshot)}.</p>`);
+
+  const ck = sc.checklist;
+  if (ck && ck.total) {
+    const sk = block(page, `Проверить вручную: ${ck.total}`, "Это то, что программа не может получить сама: у сайтов нет API, а правила PMDA и UMIN-CTR запрещают автоматическую загрузку. Только главные кандидаты и только там, где ответа ещё нет.");
+    if (ck.molecules.length) {
+      const tk = document.createElement("table"); tk.className = "grid";
+      tk.innerHTML = `<thead><tr><th>Молекула</th><th>Что проверить</th><th>Почему</th><th>Где</th></tr></thead><tbody>` +
+        ck.molecules.flatMap(m => m.checks.map((c, i) => `<tr><td>${i ? "" : `<b>${m.rank}. ${esc(m.name)}</b>`}</td><td>${esc(c.what)}</td><td class="muted">${esc(c.why)}</td><td>${link(c.url, c.what.startsWith("ГРЛС") ? "ГРЛС" : "Google Patents")}${c.url2 ? " · " + link(c.url2, "Роспатент") : ""}</td></tr>`)).join("") + `</tbody>`;
+      sk.appendChild(wrap(tk));
+    }
+    if (ck.sources.length) {
+      const ts = document.createElement("table"); ts.className = "grid";
+      ts.innerHTML = `<thead><tr><th>Источник без выгрузки за период</th><th>Как скачать</th><th>Куда положить</th></tr></thead><tbody>` +
+        ck.sources.map(x => `<tr><td>${link(x.url, x.title)}</td><td class="muted">${esc(x.how)}</td><td class="muted" style="overflow-wrap:anywhere">${esc(x.folder)}</td></tr>`).join("") + `</tbody>`;
+      sk.appendChild(wrap(ts));
+    }
+  }
+
+  if (rel.changes.length || rel.previous) {
+    const s2 = block(page, "Что изменило приоритет", rel.previous ? `По сравнению с поиском ${esc(rel.previous)}.` : "");
+    if (!rel.changes.length) s2.insertAdjacentHTML("beforeend", `<p class="muted">Порядок кандидатов не изменился.</p>`);
+    else s2.insertAdjacentHTML("beforeend", `<ul class="notes">${rel.changes.map(c => `<li><b>${esc(c.name)}</b>: ${esc(c.change)}${c.from || c.to ? ` (${c.from ?? "—"} → ${c.to ?? "—"})` : ""}${c.why.length ? " — " + c.why.map(esc).join("; ") : ""}</li>`).join("")}</ul>`);
+  }
+
+  for (const [sec, evs] of Object.entries(rel.sections)) {
+    const list = evs.filter(e => !state.query || e.molecule.toLowerCase().includes(state.query));
+    if (!list.length) continue;
+    const s = block(page, `${sec}: ${list.length}`, "");
+    const t = document.createElement("table"); t.className = "grid";
+    t.innerHTML = `<thead><tr><th>Дата</th><th>Молекула</th><th>Событие</th><th>Подробности</th><th>Источник</th><th>Подтверждение</th></tr></thead><tbody>` +
+      list.slice(0, 60).map(e => `<tr><td title="опубликовано ${fullD(e.publication_date)}, загружено ${fullD(e.retrieved_at)}">${fullD(e.event_date)}</td><td>${esc(e.molecule)}</td><td>${esc(e.label)}</td><td class="muted">${esc(e.detail)}${e.country ? `; ${esc(e.country)}` : ""}</td><td>${link(e.url, e.trial_id || e.source)}</td><td>${confChip(e.confirmation)}</td></tr>`).join("") + `</tbody>`;
+    s.appendChild(wrap(t));
+    if (list.length > 60) s.insertAdjacentHTML("beforeend", `<p class="sub">Показаны 60 из ${list.length}; все события — в отчёте Excel, лист «Выпуск».</p>`);
+  }
+
+  const s3 = block(page, "Источники", "Состояние каждого источника в этом поиске. Недоступный источник не пропускается молча.");
+  const t3 = document.createElement("table"); t3.className = "grid";
+  const SC = {"ok": "var(--good)", "ручная выгрузка": "var(--good)", "недоступен": "#b3261e", "нет выгрузки": "var(--warn)", "нет ключа": "var(--warn)"};
+  t3.innerHTML = `<thead><tr><th>Источник</th><th>Состояние</th><th class="num">Записей</th><th>Комментарий</th></tr></thead><tbody>` +
+    srcs.map(x => `<tr><td>${esc(x.title)}</td><td><span class="chip"><span class="dot" style="background:${SC[x.status] || "var(--muted-mark)"}"></span>${esc(x.status)}</span></td><td class="num">${x.records ?? "—"}</td><td class="muted">${esc(x.message || "")}</td></tr>`).join("") + `</tbody>`;
+  s3.appendChild(wrap(t3));
+  if (sc.manual_problems.length) s3.insertAdjacentHTML("beforeend", `<ul class="notes">${sc.manual_problems.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`);
+
+  if (sc.suggestions.length) {
+    const s4 = block(page, "Похожие названия: склеить?", "Нечёткое сходство не склеивается само. Подтвердите, если это одна молекула; решение применится со следующего поиска.");
+    const t4 = document.createElement("table"); t4.className = "grid";
+    t4.innerHTML = `<thead><tr><th>Название 1</th><th>Название 2</th><th class="num">Сходство</th><th></th></tr></thead><tbody>` +
+      sc.suggestions.map((x, i) => `<tr><td>${esc(x.a)}</td><td>${esc(x.b)}</td><td class="num">${nf2.format(x.similarity)}</td><td><button class="mini" data-i="${i}" data-a="confirm" type="button">Одна молекула</button> <button class="mini" data-i="${i}" data-a="reject" type="button">Разные</button></td></tr>`).join("") + `</tbody>`;
+    t4.querySelectorAll("button").forEach(b => b.addEventListener("click", async () => {
+      const x = sc.suggestions[+b.dataset.i];
+      await api("/api/merge", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({a: x.a, b: x.b, action: b.dataset.a})});
+      b.closest("td").textContent = b.dataset.a === "confirm" ? "склеится при следующем поиске" : "отмечено как разные";
+    }));
+    s4.appendChild(wrap(t4));
+  }
+}
+const matches2 = p => !state.query || p.name.toLowerCase().includes(state.query);
+
+function renderDossier(page) {
+  const ds = state.data.scan.dossiers;
+  if (!ds.length) { page.insertAdjacentHTML("beforeend", `<p class="verdict">Досье нет: у всех кандидатов этого поиска есть стоп-сигналы.</p>`); return; }
+  const pills = document.createElement("div"); pills.className = "pills"; pills.setAttribute("role", "group"); pills.setAttribute("aria-label", "Кандидат");
+  const d = ds.find(x => x.key === state.dossierKey) || ds[0]; state.dossierKey = d.key;
+  pills.innerHTML = ds.map(x => `<button class="pill" type="button" data-key="${esc(x.key)}" aria-pressed="${x.key === d.key}">${x.rank}. ${esc(x.name)}</button>`).join("");
+  pills.querySelectorAll(".pill").forEach(b => b.addEventListener("click", () => { state.dossierKey = b.dataset.key; render(); }));
+  page.appendChild(pills);
+  page.insertAdjacentHTML("beforeend", `<div class="lead-card"><h3>${esc(d.action)}</h3><p><b>Основание:</b> ${esc(d.reason)}</p><p><b>Главный риск:</b> ${esc(d.risk)}</p><p><b>Пересмотреть, когда:</b> ${esc(d.revisit)}</p><p class="muted">Стадия: ${esc(d.stage)}; период поиска ${esc(d.period)}; срез ${esc(d.snapshot)}.</p></div>`);
+  for (const sec of d.sections) {
+    const s = block(page, sec.title, "");
+    const t = document.createElement("table"); t.className = "grid";
+    t.innerHTML = `<thead><tr><th>Что</th><th>Значение</th><th>Источник</th><th>Подтверждение</th></tr></thead><tbody>` +
+      sec.facts.map(f => f.gap ? `<tr class="gap"><td>${esc(f.what)}</td><td class="muted">нет данных</td><td class="muted">${esc(f.who || "")}</td><td><span class="chip conf"><span class="dot" style="background:var(--warn)"></span>пробел</span></td></tr>`
+        : `<tr><td>${esc(f.what)}</td><td>${esc(f.value)}</td><td>${link(f.url)}${f.field ? `<br><span class="muted">${esc(f.field)}</span>` : ""}${f.retrieved_at ? `<br><span class="muted">загружено ${fullD(f.retrieved_at)}</span>` : ""}</td><td>${confChip(f.confirmation)}</td></tr>`).join("") + `</tbody>`;
+    s.appendChild(wrap(t));
+  }
+}
+
+function setTab(tab) { state.tab = tab; render(); }
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => setTab(t.dataset.tab)));
+$("#search").addEventListener("input", e => { state.query = e.target.value.trim().toLowerCase(); if (state.data) render(); });
+
+/* ---------------- окно анализа ---------------- */
+function openSheet() {
+  state.files = []; renderFiles(); $("#err").textContent = ""; $("#assumpInput").value = "";
+  $("#assumpHint").textContent = state.assumptionsSaved
+    ? "Если не выбирать файл, используются допущения, загруженные в прошлый раз."
+    : "Если не выбирать файл, используются встроенные допущения радара v3.";
+  $("#scrim").classList.add("open"); $("#drop").focus();
+}
+function closeSheet() { $("#scrim").classList.remove("open"); $("#analyzeBtn").focus(); }
+function renderFiles() {
+  $("#fileList").innerHTML = state.files.map((f, i) => `<li><span>${esc(f.name)} <span class="muted">${nf0.format(f.size / 1024)} КБ</span></span><button type="button" data-i="${i}" aria-label="Убрать ${esc(f.name)}">×</button></li>`).join("");
+  $("#fileList").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.files.splice(+b.dataset.i, 1); renderFiles(); }));
+  $("#runBtn").disabled = !state.files.length;
+}
+function addFiles(list) {
+  const bad = [];
+  for (const f of list) {
+    if (!/\.(xls[xm]|csv)$/i.test(f.name)) { bad.push(f.name); continue; }
+    if (!state.files.some(x => x.name === f.name && x.size === f.size)) state.files.push(f);
+  }
+  $("#err").textContent = bad.length ? `Пропущены файлы не в формате .xlsx или .csv: ${bad.join(", ")}` : "";
+  renderFiles();
+}
+const readB64 = f => new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = fail; r.readAsDataURL(f); });
+
+$("#analyzeBtn").addEventListener("click", openSheet);
+$("#cancelBtn").addEventListener("click", closeSheet);
+$("#scrim").addEventListener("click", e => { if (e.target.id === "scrim") closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#scrim").classList.contains("open")) closeSheet(); });
+const drop = $("#drop");
+drop.addEventListener("click", () => $("#fileInput").click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#fileInput").click(); } });
+$("#fileInput").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+$("#sheet").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("#runBtn"); btn.disabled = true; btn.innerHTML = `<span class="busy"></span> Считаю…`; $("#err").textContent = "";
+  try {
+    const files = await Promise.all(state.files.map(async f => ({name: f.name, data: await readB64(f)})));
+    const af = $("#assumpInput").files[0];
+    const body = {files, assumptions: af ? {name: af.name, data: await readB64(af)} : null};
+    const j = await api("/api/analyze", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    closeSheet(); state.tab = "result"; await loadList(j.report.id);
+  } catch (err) {
+    $("#err").textContent = err.message;
+  } finally {
+    btn.innerHTML = "Провести анализ"; btn.disabled = !state.files.length;
+  }
+});
+
+/* ---------------- поиск ---------------- */
+let scanPoll = null;
+async function openScan() {
+  const st = await api("/api/scan/status");
+  const to = new Date(Date.now() - 864e5), from = new Date(Date.now() - 7 * 864e5);
+  if (!$("#scanFrom").value) { $("#scanFrom").value = localIso(from); $("#scanTo").value = localIso(to); }
+  $("#schOn").checked = !!st.schedule.enabled; $("#schDay").value = String(st.schedule.weekday); $("#schTime").value = st.schedule.time;
+  $("#schHint").textContent = `Сейчас: ${st.schedule.text}` + (st.schedule.last_run ? `; последний поиск ${st.schedule.last_run.replace("T", " ")}` : "") +
+    ". Пока приложение открыто, поиск запускается само; чтобы он шёл и при закрытом приложении, один раз запустите «Включить еженедельный поиск.bat».";
+  $("#importHint").textContent = `Япония, Китай, ГРЛС, патенты и закупки: скачайте выгрузку с сайта и положите в ${st.import_dir}\\<источник>. Подпапки уже созданы.`;
+  $("#scanErr").textContent = ""; showScanState(st);
+  $("#scanScrim").classList.add("open");
+}
+const SPIN = `<span class="busy" style="border-color:rgba(0,92,185,.3);border-top-color:var(--brand-blue)"></span>`;
+function showScanState(st) {
+  const ext = st.external, busy = st.running || !!ext;
+  let html = "";
+  if (st.running) html = `${SPIN} ${esc(st.step)}`;
+  else if (ext) html = ext.stopping ? `${SPIN} Фоновый поиск получил команду остановиться, жду…`
+    : `${SPIN} Идёт поиск по расписанию в фоне (процесс ${esc(ext.pid ?? "?")}${ext.since ? ", с " + esc(ext.since.replace("T", " ")) : ""}).`;
+  else if (st.cancelled) html = `${esc(st.step)} Отчёт за этот период не сохранён; конец периода не сдвинут — следующий поиск захватит эти дни.`;
+  $("#scanProgress").innerHTML = html;
+  $("#scanRun").disabled = busy;
+  const stop = $("#scanStop");
+  stop.hidden = !busy; stop.disabled = !!(st.stopping || ext?.stopping);
+  stop.textContent = stop.disabled ? "Останавливаю…" : "Остановить поиск";
+  if (st.error) $("#scanErr").textContent = "Поиск не удался: " + st.error;
+  setScanBtn(busy);
+}
+function setScanBtn(busy) {
+  const b = $("#scanBtn");
+  b.classList.toggle("scan-live", busy);
+  b.querySelector(".lbl").textContent = busy ? "Идёт поиск…" : "Найти молекулы";
+  b.title = busy ? "Идёт поиск. Нажмите, чтобы посмотреть ход или остановить" : "Поиск новых молекул в реестрах США, Японии, Китая и проверка по РФ";
+}
+async function pollScan() {
+  clearInterval(scanPoll);
+  scanPoll = setInterval(async () => {
+    const st = await api("/api/scan/status"); showScanState(st);
+    if (!st.running && !st.external) { clearInterval(scanPoll); if (st.report) { $("#scanScrim").classList.remove("open"); state.tab = "result"; await loadList(st.report); } }
+  }, 1200);
+}
+async function saveSchedule() {
+  await api("/api/schedule", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({enabled: $("#schOn").checked, weekday: +$("#schDay").value, time: $("#schTime").value})});
+}
+$("#scanBtn").addEventListener("click", () => openScan().then(pollScan).catch(e => alertBox(e)));
+$("#scanStop").addEventListener("click", async () => {
+  $("#scanErr").textContent = "";
+  const cfg = await api("/api/scan/status");
+  const off = cfg.schedule.enabled && confirm("Поиск будет остановлен.\n\nЗаодно выключить автоматический поиск по расписанию? (ОК — выключить, Отмена — оставить расписание)");
+  try {
+    const st = await api("/api/scan/stop", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({disable_schedule: off})});
+    if (off) $("#schOn").checked = false;
+    showScanState(st); pollScan();
+  } catch (err) { $("#scanErr").textContent = err.message; }
+});
+$("#scanCancel").addEventListener("click", async () => { await saveSchedule().catch(() => {}); $("#scanScrim").classList.remove("open"); });
+["schOn", "schDay", "schTime"].forEach(id => $("#" + id).addEventListener("change", () => saveSchedule().then(openScan).catch(e => $("#scanErr").textContent = e.message)));
+$("#scanSheet").addEventListener("submit", async e => {
+  e.preventDefault(); $("#scanErr").textContent = "";
+  try {
+    await saveSchedule();
+    const st = await api("/api/scan", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({from: $("#scanFrom").value, to: $("#scanTo").value})});
+    showScanState(st); pollScan();
+  } catch (err) { $("#scanErr").textContent = err.message; }
+});
+function alertBox(e) { $("#content").insertAdjacentHTML("afterbegin", `<p class="err" style="padding:16px 48px">${esc(e.message)}</p>`); }
+api("/api/scan/status").then(st => { setScanBtn(st.running || !!st.external); if (st.running || st.external) { openScan(); pollScan(); } }).catch(() => {});
+/* Поиск по расписанию идёт в фоне: когда он закончится, новый отчёт появится слева без перезапуска окна */
+let bgRunning = false;
+setInterval(async () => {
+  try {
+    const st = await api("/api/scan/status");
+    if (bgRunning && !st.running && st.report && !state.reports.some(r => r.id === st.report)) {
+      const j = await api("/api/reports");
+      state.reports = j.reports; state.assumptionsSaved = j.assumptions_saved; renderSidebar();
+    }
+    bgRunning = st.running;
+    setScanBtn(st.running || !!st.external);
+  } catch (e) { /* окно программы закрывается */ }
+}, 10000);
+
+loadList().catch(err => { $("#content").innerHTML = `<div class="page"><p class="verdict">Не удалось связаться с программой: ${esc(err.message)}. Проверьте, что окно «Радар молекул» запущено.</p></div>`; });
+</script>
+</body>
+</html>

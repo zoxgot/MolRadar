@@ -1,0 +1,2 @@
+event_id,molecule_id,indication,event_type,country,event_date,publication_date,retrieved_at,source_url,note
+EV01,M07,NSCLC EGFRm после ТКИ,regulatory_rejection,US,null,2026-11-16,2026-11-27,https://www.onclive.com/view/fda-issues-crl-to-ivonescimab-plus-chemo-for-locally-advanced-or-metastatic-nsclc,CRL FDA: нет значимого выигрыша в ОВ в HARMONi; в Китае препарат зарегистрирован

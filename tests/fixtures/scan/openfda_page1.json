@@ -1,0 +1,55 @@
+{
+ "meta": {
+  "results": {
+   "skip": 0,
+   "limit": 100,
+   "total": 1
+  }
+ },
+ "results": [
+  {
+   "application_number": "NDA219999",
+   "sponsor_name": "NEO PHARMA",
+   "openfda": {
+    "generic_name": [
+     "NEOTINIB"
+    ],
+    "brand_name": [
+     "NEOVA"
+    ],
+    "substance_name": [
+     "NEOTINIB"
+    ],
+    "route": [
+     "ORAL"
+    ]
+   },
+   "products": [
+    {
+     "product_number": "001",
+     "brand_name": "NEOVA",
+     "dosage_form": "TABLET",
+     "route": "ORAL",
+     "active_ingredients": [
+      {
+       "name": "NEOTINIB",
+       "strength": "100MG"
+      }
+     ],
+     "marketing_status": "Prescription"
+    }
+   ],
+   "submissions": [
+    {
+     "submission_type": "ORIG",
+     "submission_number": "1",
+     "submission_status": "AP",
+     "submission_status_date": "20261120",
+     "submission_class_code": "TYPE 1",
+     "submission_class_code_description": "New Molecular Entity",
+     "review_priority": "PRIORITY"
+    }
+   ]
+  }
+ ]
+}

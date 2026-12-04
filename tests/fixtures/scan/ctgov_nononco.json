@@ -1,0 +1,404 @@
+{
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT07100001",
+     "briefTitle": "Glucogliflozin Versus Placebo in Type 2 Diabetes",
+     "secondaryIdInfos": []
+    },
+    "statusModule": {
+     "overallStatus": "ACTIVE_NOT_RECRUITING",
+     "whyStopped": null,
+     "startDateStruct": {
+      "date": "2024-04-01"
+     },
+     "studyFirstPostDateStruct": {
+      "date": "2024-03-01"
+     },
+     "lastUpdatePostDateStruct": {
+      "date": "2026-11-20"
+     },
+     "resultsFirstPostDateStruct": {
+      "date": "2026-11-19"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "Example Bio"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Type 2 Diabetes Mellitus"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE3"
+     ],
+     "designInfo": {
+      "allocation": "RANDOMIZED",
+      "maskingInfo": {
+       "masking": "DOUBLE"
+      }
+     },
+     "enrollmentInfo": {
+      "count": 410
+     }
+    },
+    "armsInterventionsModule": {
+     "armGroups": [
+      {
+       "label": "Glucogliflozin 10 mg",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Glucogliflozin"
+       ]
+      },
+      {
+       "label": "Placebo",
+       "type": "PLACEBO_COMPARATOR",
+       "interventionNames": [
+        "Drug: Placebo"
+       ]
+      }
+     ],
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "Glucogliflozin",
+       "otherNames": [
+        "GLF-301"
+       ],
+       "description": "Oral tablet once daily"
+      },
+      {
+       "type": "DRUG",
+       "name": "Placebo",
+       "otherNames": [],
+       "description": ""
+      }
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Change from baseline in HbA1c at week 26"
+      }
+     ]
+    },
+    "eligibilityModule": {
+     "eligibilityCriteria": "Adults 18-75 years"
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "country": "United States"
+      },
+      {
+       "country": "Japan"
+      },
+      {
+       "country": "China"
+      }
+     ]
+    }
+   },
+   "resultsSection": {
+    "outcomeMeasuresModule": {
+     "outcomeMeasures": [
+      {
+       "type": "PRIMARY",
+       "title": "Change From Baseline in HbA1c at Week 26",
+       "paramType": "LEAST_SQUARES_MEAN",
+       "unitOfMeasure": "percentage of HbA1c",
+       "groups": [
+        {
+         "id": "OG000",
+         "title": "Glucogliflozin 10 mg"
+        },
+        {
+         "id": "OG001",
+         "title": "Placebo"
+        }
+       ],
+       "classes": [],
+       "analyses": [
+        {
+         "groupIds": [
+          "OG000",
+          "OG001"
+         ],
+         "paramType": "Mean Difference (Final Values)",
+         "paramValue": "-0.9",
+         "ciPctValue": "95",
+         "ciLowerLimit": "-1.1",
+         "ciUpperLimit": "-0.7",
+         "pValue": "<0.001",
+         "nonInferiorityType": "SUPERIORITY",
+         "statisticalMethod": "ANCOVA"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT07100002",
+     "briefTitle": "Cardiostat Versus Placebo in Heart Failure",
+     "secondaryIdInfos": []
+    },
+    "statusModule": {
+     "overallStatus": "ACTIVE_NOT_RECRUITING",
+     "whyStopped": null,
+     "startDateStruct": {
+      "date": "2024-04-01"
+     },
+     "studyFirstPostDateStruct": {
+      "date": "2024-03-01"
+     },
+     "lastUpdatePostDateStruct": {
+      "date": "2026-11-20"
+     },
+     "resultsFirstPostDateStruct": {
+      "date": "2026-11-19"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "Example Bio"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Heart Failure With Reduced Ejection Fraction"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE3"
+     ],
+     "designInfo": {
+      "allocation": "RANDOMIZED",
+      "maskingInfo": {
+       "masking": "DOUBLE"
+      }
+     },
+     "enrollmentInfo": {
+      "count": 410
+     }
+    },
+    "armsInterventionsModule": {
+     "armGroups": [
+      {
+       "label": "Cardiostat",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Cardiostat"
+       ]
+      },
+      {
+       "label": "Placebo",
+       "type": "PLACEBO_COMPARATOR",
+       "interventionNames": [
+        "Drug: Placebo"
+       ]
+      }
+     ],
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "Cardiostat",
+       "otherNames": [
+        "CRD-12"
+       ],
+       "description": "Oral tablet"
+      },
+      {
+       "type": "DRUG",
+       "name": "Placebo",
+       "otherNames": [],
+       "description": ""
+      }
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Time to cardiovascular death or HF hospitalization"
+      }
+     ]
+    },
+    "eligibilityModule": {
+     "eligibilityCriteria": "Adults 18-75 years"
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "country": "United States"
+      },
+      {
+       "country": "Japan"
+      },
+      {
+       "country": "China"
+      }
+     ]
+    }
+   },
+   "resultsSection": {
+    "outcomeMeasuresModule": {
+     "outcomeMeasures": [
+      {
+       "type": "PRIMARY",
+       "title": "Time to First Occurrence of CV Death or HF Hospitalization",
+       "paramType": "NUMBER",
+       "unitOfMeasure": "participants",
+       "groups": [
+        {
+         "id": "OG000",
+         "title": "Cardiostat"
+        },
+        {
+         "id": "OG001",
+         "title": "Placebo"
+        }
+       ],
+       "classes": [],
+       "analyses": [
+        {
+         "groupIds": [
+          "OG000",
+          "OG001"
+         ],
+         "paramType": "Hazard Ratio (HR)",
+         "paramValue": "0.97",
+         "ciPctValue": "95",
+         "ciLowerLimit": "0.85",
+         "ciUpperLimit": "1.11",
+         "pValue": "0.64",
+         "nonInferiorityType": "SUPERIORITY",
+         "statisticalMethod": "Cox"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT07100003",
+     "briefTitle": "Angiostat Prophylaxis in Hereditary Angioedema",
+     "secondaryIdInfos": []
+    },
+    "statusModule": {
+     "overallStatus": "ACTIVE_NOT_RECRUITING",
+     "whyStopped": null,
+     "startDateStruct": {
+      "date": "2024-04-01"
+     },
+     "studyFirstPostDateStruct": {
+      "date": "2024-03-01"
+     },
+     "lastUpdatePostDateStruct": {
+      "date": "2026-11-20"
+     },
+     "resultsFirstPostDateStruct": {
+      "date": "2026-11-19"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "Example Bio"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Hereditary Angioedema"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE2"
+     ],
+     "designInfo": {
+      "allocation": "RANDOMIZED",
+      "maskingInfo": {
+       "masking": "DOUBLE"
+      }
+     },
+     "enrollmentInfo": {
+      "count": 410
+     }
+    },
+    "armsInterventionsModule": {
+     "armGroups": [
+      {
+       "label": "Angiostat",
+       "type": "EXPERIMENTAL",
+       "interventionNames": [
+        "Drug: Angiostat"
+       ]
+      },
+      {
+       "label": "Placebo",
+       "type": "PLACEBO_COMPARATOR",
+       "interventionNames": [
+        "Drug: Placebo"
+       ]
+      }
+     ],
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "Angiostat",
+       "otherNames": [
+        "ANG-220"
+       ],
+       "description": "Oral capsule"
+      },
+      {
+       "type": "DRUG",
+       "name": "Placebo",
+       "otherNames": [],
+       "description": ""
+      }
+     ]
+    },
+    "outcomesModule": {
+     "primaryOutcomes": [
+      {
+       "measure": "Monthly attack rate"
+      }
+     ]
+    },
+    "eligibilityModule": {
+     "eligibilityCriteria": "Adults 18-75 years"
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "country": "United States"
+      },
+      {
+       "country": "Japan"
+      },
+      {
+       "country": "China"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "totalCount": 3
+}

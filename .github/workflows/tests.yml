@@ -1,0 +1,41 @@
+name: Тесты
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Полный набор: экономика, Excel-модель с пересчётом формул в LibreOffice, настоящий браузер
+  linux-full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: LibreOffice (пересчёт формул модели)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc
+      - name: Зависимости
+        run: pip install openpyxl pytest playwright
+      - name: Тесты
+        run: python -m pytest -q -rs
+
+  # Целевая платформа аналитика: Windows (пути с кириллицей, замена файлов, замок поиска)
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Зависимости
+        run: pip install openpyxl pytest
+      - name: Тесты
+        env:
+          PYTHONUTF8: "1"
+        run: python -m pytest -q -rs

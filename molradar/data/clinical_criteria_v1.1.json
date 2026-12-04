@@ -1,0 +1,79 @@
+{
+ "version": "v1.1",
+ "weights": {
+  "K1": 0.25,
+  "K2": 0.35,
+  "K3": 0.15,
+  "K4": 0.15,
+  "K5": 0.1
+ },
+ "k1": {
+  "base": {
+   "rct_blind": 0.9,
+   "rct_open": 0.8,
+   "single_arm": 0.4
+  },
+  "large_n": 100,
+  "large_n_bonus": 0.1,
+  "small_rct": {
+   "enabled": true,
+   "max_n": 200,
+   "value": 0.6
+  }
+ },
+ "k2": {
+  "form2b_max_control_pfs": 6,
+  "ci_downgrade": {
+   "enabled": true,
+   "hr_ci_upper_gt": 0.8
+  },
+  "add_on_single_arm_max_grade": 1
+ },
+ "k3": {
+  "thresholds": [
+   [
+    15,
+    1.0
+   ],
+   [
+    30,
+    0.7
+   ],
+   [
+    50,
+    0.4
+   ]
+  ],
+  "above_last": 0.1,
+  "fatal_penalty": 0.2,
+  "missing": 0.5
+ },
+ "k5": {
+  "start": 1.0,
+  "penalty": 0.5,
+  "signals": [
+   "class_phase3_fail",
+   "dose_not_optimized"
+  ],
+  "zero_on": [
+   "trial_halted"
+  ]
+ },
+ "stop_flags": [
+  "phase3_failed",
+  "program_discontinued",
+  "regulatory_rejection",
+  "clinical_hold"
+ ],
+ "bands": {
+  "strong": 0.7,
+  "moderate": 0.55
+ },
+ "decisions": {
+  "stop": "наблюдать (стоп-флаг)",
+  "strong": "проходит (сильный сигнал)",
+  "moderate": "проходит (умеренный сигнал)",
+  "weak": "отсеян (слабый сигнал)",
+  "no_score": "отсеян (недостаточно данных для оценки)"
+ }
+}
